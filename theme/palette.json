@@ -1,0 +1,23 @@
+{
+  "canvas": "#1C211C",
+  "panel": "#272D27",
+  "raised": "#333B32",
+  "edge": "#596656",
+  "focus": "#A7E16B",
+  "selection": "#2B3F2A",
+  "current": "#253223",
+  "match": "#383425",
+  "match_active": "#403321",
+  "variable_highlight": "#233C36",
+  "error_bg": "#40292A",
+  "text": "#E7EBDD",
+  "muted": "#B9C5B3",
+  "green": "#A7E16B",
+  "grass": "#B6DD77",
+  "cyan": "#71DAD6",
+  "gold": "#F2D27A",
+  "red": "#F1887D",
+  "purple": "#CEA8F3",
+  "wood": "#D6B68E",
+  "blue": "#95BDEA"
+}

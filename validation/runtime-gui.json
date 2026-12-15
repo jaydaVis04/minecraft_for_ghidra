@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "host": "Darwin",
+  "exit_code": -6,
+  "gui_test_requested": true,
+  "checks": [
+    "PASS: companion script and runtime harness compiled against installed Ghidra"
+  ],
+  "theme_zip_sha256": "27dac8674fad0118886f3e424c7fc76b48ebe19a49b69870484669de66ad518f"
+}

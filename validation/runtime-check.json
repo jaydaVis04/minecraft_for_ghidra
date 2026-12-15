@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "host": "Darwin",
+  "exit_code": 0,
+  "gui_test_requested": false,
+  "checks": [
+    "PASS: background and Listing skin scripts and runtime harness compiled against installed Ghidra",
+    "PASS: Ghidra 12.1.4 actual theme ZIP import; 195 colors, 26 Monocraft fonts, 17 icons resolved in fresh settings",
+    "PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation"
+  ],
+  "theme_zip_sha256": "27dac8674fad0118886f3e424c7fc76b48ebe19a49b69870484669de66ad518f"
+}

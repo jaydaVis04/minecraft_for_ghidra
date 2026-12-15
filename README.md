@@ -1,1 +1,151 @@
-# minecraft_for_ghidra
+# Overworld Workbench
+
+A Minecraft-inspired dark theme for Ghidra: creeper icons, moss and stone surfaces, diamond and gold syntax accents, and **Monocraft pixel lettering throughout the interface, Listing, and Decompiler**.
+
+![Palette, font, and icon preview](previews/theme-preview.png)
+
+The image above is a generated asset and typography proof, not a screenshot of a running Ghidra instance.
+
+## Start on Linux (default)
+
+Extract [the complete bundle](dist/OverworldWorkbench-bundle.zip), open a terminal in its `OverworldWorkbench` folder, and run:
+
+```sh
+sh main.sh
+```
+
+This installs the bundled **Monocraft Minecraft-style font** for your Linux user, refreshes Fontconfig, and opens `ghidraRun` from your PATH. In Ghidra, choose **Edit → Theme → Import…** and select `dist/OverworldWorkbench.theme.zip` from the extracted folder. Choose **Overworld Workbench** if prompted. The launcher does not automatically import or select the theme.
+
+If Ghidra is not on PATH, supply its extracted installation folder:
+
+```sh
+sh main.sh --ghidra "/opt/ghidra"
+```
+
+You may also pass the full path to `ghidraRun` or set `GHIDRA_INSTALL_DIR`. Paths with spaces are supported. The case-sensitive command is **`ghidraRun`**. Ghidra and the JDK required by your Ghidra release must already be installed; the launcher uses Ghidra's own Java selection. See [Ghidra's official setup instructions](https://github.com/NationalSecurityAgency/ghidra#install).
+
+Run this in a graphical Linux desktop terminal. For Wayland desktops, ensure the display support required by your Ghidra/JDK is available; a display environment variable alone does not prove Java can connect. Font setup alone also works without a desktop:
+
+```sh
+sh linux/setup.sh
+```
+
+The helper requires your distribution's `fontconfig` package (`fc-cache`), uses no downloads or `sudo`, and installs the font and license in `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/overworld-workbench`. This follows [Fontconfig's user font configuration](https://www.freedesktop.org/software/fontconfig/fontconfig-user.html). Close any existing Ghidra instance and restart it after installing the font. You can check font discovery with `fc-match Monocraft`.
+
+Keep the extracted bundle in place if you use the optional background panel below. Opening the ZIP in a file manager only previews its contents; import the theme ZIP through Ghidra.
+
+## Manual installation (all platforms)
+
+1. Download or extract [the complete bundle](dist/OverworldWorkbench-bundle.zip). Keep its folder structure intact.
+2. Install [Monocraft.ttf](assets/fonts/Monocraft.ttf). On macOS, open it in Font Book and choose **Install**. On Windows, open it and choose **Install**. On Linux, install it through your font manager or copy it to your user's font directory and refresh the font cache.
+3. **Restart Ghidra after installing the font.** This allows Java to discover Monocraft.
+4. In Ghidra, select **Edit → Theme → Import…** and choose [OverworldWorkbench.theme.zip](dist/OverworldWorkbench.theme.zip). Select **Overworld Workbench** if prompted.
+
+The font is included in the full bundle, alongside its OFL license. Ghidra's theme archive contains only the theme and its icons; importing that smaller archive does not install a font. If the interface still uses a plain font, check that Monocraft is installed, restart Ghidra, and inspect `font.listing.base` and `font.decompiler` in **Edit → Theme → Configure**. Both should read `Monocraft-PLAIN-16`.
+
+[Monocraft 4.2.1](https://github.com/IdreesInc/Monocraft/releases/tag/v4.2.1) is an independently drawn, monospaced version of Minecraft's pixel lettering by Idrees Hassan. It gives code and hex values aligned columns. This theme does not enable programming ligatures. The UI starts at 14 pt and code at 16 pt; increase either in the Theme Editor to suit your display.
+
+## Minecraft Listing skin
+
+![Minecraft Listing frame preview](previews/listing-skin-preview.png)
+
+This preview uses the **actual frame painter** with illustrative assembly, not a live Ghidra screenshot. The optional skin adds a grass-and-dirt top edge, stone sides, a creeper badge, a diamond pickaxe, and Monocraft lettering directly around the primary Listing panel.
+
+1. Import and select **Overworld Workbench** as described above.
+2. In CodeBrowser's **Script Manager**, add the extracted bundle's `ghidra_scripts` directory.
+3. Run **`ToggleMinecraftListingSkin.java`** from the **Overworld** category.
+4. Run it again to restore the original Listing border.
+
+The script uses Ghidra's public `CodeViewerService.getListingPanel()` API and Swing's border insets. It reserves 62 logical pixels above the Listing, 8 on each side, and 10 below, in addition to the original border. The code renderer, address columns, selection, markers, scrolling, keyboard navigation, and program data remain Ghidra's own. The creeper and pickaxe are decorative, not buttons.
+
+The skin lasts for the current tool session and affects the **primary Listing only**, not detached snapshots or the Decompiler. Run it again after reopening Ghidra. Remove it before switching themes; its colors are captured when enabled. Keep `assets` alongside `ghidra_scripts`. This skin requires the script as well as the theme ZIP; a theme file alone cannot draw this frame.
+
+Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed, including narrow layouts and 1x/1.5x/2x scaling. Full interaction testing in a native Linux Ghidra desktop is still pending.
+
+## Optional Overworld background panel
+
+The bundle includes an original dusk landscape and a companion Ghidra script that opens it in a separate, dockable **Overworld Workbench** panel. Code and data panes keep solid backgrounds.
+
+1. Open a CodeBrowser tool and its **Script Manager**.
+2. Add the bundle's `ghidra_scripts` folder to Script Directories.
+3. Run `OpenOverworldWorkbench.java` from the **Overworld** category.
+4. Dock or close the panel as you would any other provider. Running the script again brings the existing panel forward.
+
+The script registers the bundled font for its panel in the current Java session. Installing the font as described above is still the persistent setup for the theme. It does not modify program data, replace the application wallpaper, or require a compiled extension. Closing the panel removes it; it is not automatically reopened on launch.
+
+The companion script is plain Java and uses paths relative to the extracted bundle, including on Linux. It does not depend on Homebrew or macOS paths. See the verification section below for tested environments.
+
+## What is included
+
+| File or folder | Purpose |
+| --- | --- |
+| `main.sh` | Default Linux font setup and Ghidra launcher |
+| `linux/setup.sh` | Linux font setup; optional `--launch` and `--ghidra` arguments |
+| `dist/OverworldWorkbench.theme.zip` | Importable theme archive with 17 icon assignments |
+| `dist/OverworldWorkbench-bundle.zip` | Theme archive, font/license, artwork, companion script, and documentation |
+| `theme/OverworldWorkbench.theme` | Generated theme source; use the ZIP for a fresh install so icons are included |
+| `theme/palette.json` | Shared palette; changing a token updates its semantic assignments |
+| `theme/semantic-map.json` | Generated mapping from Ghidra color IDs to palette roles |
+| `assets/icons/source/` | Original RGBA pixel grids; reproducible from `tools/build.py` |
+| `assets/icons/export/` | Creeper, grass, ore, pickaxe, compass, chest, book, graph, and other PNG icons |
+| `assets/backgrounds/` | Original dusk landscape and a seamless dark-stone tile |
+| `ghidra_scripts/` | Optional Listing skin toggle and artwork provider scripts |
+| `validation/report.json` | Static checks, contrast measurements, and hashes |
+
+The theme maps 217 properties across application chrome, the Listing, Decompiler, Byte Viewer, Function Graph, trees/tables, markers, console, and terminal. Red remains an error/write cue, gold marks constants and warnings, cyan supports navigation and references, and green marks active elements and keywords.
+
+## Compatibility and verification
+
+**Default platform: Linux. Look and Feel: Flat Dark.** Property IDs were checked against the tagged [Ghidra 12.2 source](https://github.com/NationalSecurityAgency/ghidra/tree/Ghidra_12.2_build). The archive was also imported successfully by **Ghidra 12.1.4 with Java 21 on macOS**, using isolated temporary settings. Native Linux desktop rendering still needs verification.
+
+Completed locally:
+
+- All 217 mapped IDs matched the recorded Ghidra 12.2 definitions.
+- Archive structure, external icon paths, dimensions, hard alpha edges, and limited icon palettes passed validation.
+- All 80 tested foreground/background combinations exceeded 4.5:1; the lowest measured ratio was **4.633:1**. Focus colors exceeded 3:1 on the tested surfaces.
+- Java 25 loaded the bundled font, verified ASCII coverage and monospaced glyph widths, and rendered the visual proof.
+- Ghidra 12.1.4's actual importer resolved 195 colors (including palette aliases), all 26 Monocraft fonts, and all 17 icon assignments in a fresh profile. Two message-color overrides are specific to 12.2 and have no consumer in 12.1.4; the archive still imports.
+- The background companion compiled against the installed Ghidra 12.1.4 APIs.
+- The Listing skin compiled against Ghidra 12.1.4. Its real border painter left code-area pixels untouched across three widths and three scales. Repeated installation, original-border restoration, and preserving a subsequently installed border passed headless checks.
+- Linux launcher integration checks passed using temporary directories and substitute OS commands, including font copying/cache arguments, PATH and explicit launcher discovery, paths with spaces, repeated setup, and error handling. These ran on macOS, not a native Linux desktop.
+
+Still to verify visually: actual Swing selection/focus rendering, icons in every mapped location, the background panel's runtime behavior, text clipping at different display scales, and Windows/Linux desktop behavior. A graphical Ghidra test process exited before completing in this environment; successful importer and compilation checks are not a claim of full GUI testing. Machine-readable results are in `validation/report.json`, `validation/runtime-check.json`, and `validation/linux-check.json`.
+
+## Roll back
+
+Use **Edit → Theme → Switch…** to select **Flat Dark** or your previous theme. Close the optional Overworld panel. You can remove the custom theme from Ghidra's Theme menu and remove the bundle's Script Directory. The bundled font can remain installed or be removed through the operating system's font manager.
+
+If the Listing skin is enabled, run `ToggleMinecraftListingSkin.java` again before switching themes, or close and reopen the tool.
+
+On Linux, the helper's only persistent install is the `fonts/overworld-workbench` directory described above. To uninstall the font, remove that directory and run `fc-cache -f`, then restart Ghidra. It does not edit Ghidra's installation or automatically change its saved theme.
+
+## Rebuild
+
+Python 3 is sufficient to rebuild the theme and pixel icons. No third-party Python packages are needed.
+
+```sh
+python3 tools/build.py
+python3 tools/validate.py
+python3 tools/check_linux.py
+java -Djava.awt.headless=true tools/Preview.java .
+python3 tools/package.py
+```
+
+The preview command uses Java's source-file launcher and requires JDK 17 or newer. It renders a design proof; it does not run Ghidra. `tools/package.py` checks the current archive and report before bundling. The generated landscape is a checked-in asset; rebuilding does not call image generation or the network.
+
+To compile the companion and test the actual theme importer against your installed Ghidra in temporary settings:
+
+```sh
+python3 tools/runtime_check.py --ghidra /path/to/ghidra --java-home /path/to/jdk
+# Add --gui to open a temporary CodeBrowser and exercise both companion scripts.
+```
+
+The runtime check requires Python 3.9+ and your Ghidra release's supported JDK. It does not change your normal Ghidra profile. `check_linux.py` tests the launcher with isolated directories and substitute Linux/Fontconfig/Ghidra commands; it does not prove rendering on a Linux desktop.
+
+Edit `theme/palette.json` for colors and `tools/build.py` for semantic mappings and pixel grids. The property manifest in `tools/ghidra-12.2-ids.json` records the upstream source of each known ID. Use [the build specification](MINECRAFT_GHIDRA_THEME_SPEC.md) for design intent and the remaining QA checklist.
+
+## Credits
+
+Monocraft by Idrees Hassan is distributed under the [SIL Open Font License 1.1](assets/fonts/OFL.txt). Its pinned source and checksum are in `assets/fonts/source.json`. Pixel icons are original programmatically authored assets. The landscape was generated with the built-in image tool; its prompt and dimensions are recorded in `assets/backgrounds/source.json`.
+
+This is an independent fan theme. **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.** Minecraft references and usage guidance are linked in the specification.

@@ -1,0 +1,9 @@
+{
+  "family": "Monocraft",
+  "version": "4.2.1",
+  "author": "Idrees Hassan",
+  "license": "OFL-1.1",
+  "source": "https://github.com/IdreesInc/Monocraft/blob/v4.2.1/dist/Monocraft-ttf/Monocraft.ttf",
+  "sha256": "262e31822e0a75be567b02320bfa092143d871e8a273e529d1c5ab0c04cd215f",
+  "note": "Original upstream regular TTF. Java text ligatures are not enabled by this theme."
+}

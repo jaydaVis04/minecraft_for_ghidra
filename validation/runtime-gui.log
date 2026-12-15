@@ -1,0 +1,5 @@
+
+PASS: companion script and runtime harness compiled against installed Ghidra
+
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.1.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /var/folders/jm/4gjs_ftj5wn5s8xq6q07x83c0000gn/T/overworld-runtime-vcat5dyi/application.log (LoggingInitialization)  

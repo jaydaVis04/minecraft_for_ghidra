@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "method": "POSIX shell integration tests with stub Linux/Fontconfig/Ghidra commands",
+  "host": "Darwin",
+  "native_linux_desktop_tested": false,
+  "checks": [
+    "Default main.sh: PATH discovery, font bytes, cache refresh, launch, paths with spaces",
+    "Explicit directory/file and environment discovery; explicit path takes precedence",
+    "Setup-only is repeatable without a display; invalid paths/options/display fail clearly",
+    "Non-Linux execution is rejected; help works on every platform"
+  ]
+}
