@@ -7,7 +7,7 @@
     "PASS: all companion scripts and runtime harness compiled against installed Ghidra",
     "PASS: Ghidra 12.1.4 actual theme ZIP import; 211 colors, 26 Monocraft fonts, 22 icons resolved in fresh settings",
     "PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation",
-    "PASS: redstone device on/off rendering, unchanged node insets/children/title, reversible borders, frame content isolation at 3 sizes and scales",
+    "PASS: redstone native edge rendering (branches/loop/selected/hover/focus/alpha/zoom), dust follows native routes, device base leaves code untouched; original node and frame checks passed",
     "PASS: enchanting frame toggle/restore, existing control action preserved, no paint over controls at 3 sizes and scales"
   ],
   "theme_zip_sha256": "5f8af45b6bd87524debe1ba4f9c32c1b850b10ad104ba40211c536715c959a15"

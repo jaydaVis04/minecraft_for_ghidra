@@ -2,8 +2,8 @@
 PASS: all companion scripts and runtime harness compiled against installed Ghidra
 
 INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.1.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
-INFO  Using log file: /var/folders/jm/4gjs_ftj5wn5s8xq6q07x83c0000gn/T/overworld-runtime-hk1xhi2r/application.log (LoggingInitialization)  
+INFO  Using log file: /var/folders/jm/4gjs_ftj5wn5s8xq6q07x83c0000gn/T/overworld-runtime-n3e3sr60/application.log (LoggingInitialization)  
 PASS: Ghidra 12.1.4 actual theme ZIP import; 211 colors, 26 Monocraft fonts, 22 icons resolved in fresh settings
 PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation
-PASS: redstone device on/off rendering, unchanged node insets/children/title, reversible borders, frame content isolation at 3 sizes and scales
+PASS: redstone native edge rendering (branches/loop/selected/hover/focus/alpha/zoom), dust follows native routes, device base leaves code untouched; original node and frame checks passed
 PASS: enchanting frame toggle/restore, existing control action preserved, no paint over controls at 3 sizes and scales

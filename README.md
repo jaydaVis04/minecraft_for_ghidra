@@ -66,13 +66,13 @@ Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed
 
 ![Redstone graph skin preview](previews/redstone-graph-preview.png)
 
-Re-import `dist/OverworldWorkbench.theme.zip`, select **Overworld Workbench**, open **Window → Function Graph**, then run **`ToggleRedstoneGraphSkin.java`** from Script Manager's **Overworld** category. Run it again to restore the graph's original frame and node icons.
+Re-import `dist/OverworldWorkbench.theme.zip`, select **Overworld Workbench**, open **Window → Function Graph**, then run **`ToggleRedstoneGraphSkin.java`** from Script Manager's **Overworld** category. Run it again to restore the original canvas, renderers, frame and node icons. If the older skin is already enabled, run the updated script once to remove it, then again to enable this version.
 
-The skin gives entry blocks a redstone torch, ordinary blocks a quartz repeater with two torch posts, and terminal blocks a redstone lamp. Selected/focused devices light up; the entry torch is always lit. A stone-and-redstone rim surrounds each node, and the graph has a redstone-wire header and device legend. The theme also changes the graph icon to a repeater, its reset icon to a lever, and its layout icon to a comparator; those controls retain their original actions.
+The **canvas inside Function Graph** becomes a redstone circuit: dark stone floor tiles, thick dust tracks with square grains, and stepped direction markers. Each code block sits in a stone casing with input/output contacts and a device deck underneath. Ordinary blocks get a wide quartz repeater deck with two upright torch posts; entry blocks get a torch and return blocks a lamp. Selected/focused devices light up; the entry torch is always lit. Code remains on its original solid background, with its native dimensions and controls. The casing is decorative; click the original block area to interact.
 
-Fall-through, conditional, and unconditional edges use distinct red, rose, and copper wire colors, with separate brighter hover/focus colors. Node fills stay dark so code remains readable. **The powered appearance indicates UI selection/focus, not program execution.** The native graph still supplies its actual layout, arrows, code, navigation, and grouping.
+Fall-through, conditional, and unconditional edges use distinct red, rose, and copper wire colors. Selected and hovered/focused paths gain brighter dust cores. **The powered appearance indicates UI selection/focus, not program execution.** The dust follows Ghidra's existing routes, including loop edges; it does not reroute the graph. Native rendering still controls arrow placement, highlighting, code, navigation, and grouping. The theme's repeater, lever and comparator toolbar icons retain their original actions.
 
-The skin follows function changes and grouping while the primary graph is visible. It is session-only; rerun after restarting the tool. It does not skin detached graph snapshots. Its assets and colors are loaded when enabled, so toggle it off before switching themes. The preview uses the actual skin painter and device icons with illustrative nodes and wires; it is not a live Ghidra screenshot.
+The skin follows function changes, layout renderer replacement and grouping while the primary graph is visible. It is session-only; rerun after restarting the tool. It does not skin detached graph snapshots or the miniature satellite view. Its assets and colors are loaded when enabled, so toggle it off before switching themes. The preview uses the actual dust, device-base and floor painters with illustrative graph data; it is not a live Ghidra screenshot. Third-party vertex renderers are not replaced. Very tight custom layouts may need more spacing for the decorative casing (8 pixels above/on each side, 28 below).
 
 ## Enchanting-table Script Manager
 
@@ -134,6 +134,7 @@ Completed locally:
 - The background companion compiled against the installed Ghidra 12.1.4 APIs.
 - The Listing skin compiled against Ghidra 12.1.4. Its real border painter left code-area pixels untouched across three widths and three scales. Repeated installation, original-border restoration, and preserving a subsequently installed border passed headless checks.
 - The graph and enchanting skins passed offscreen checks for restoration and preserving child controls. The graph's powered/unpowered device rendering changes without changing the node border insets or title. The enchanting frame preserves a test control's action handler. Native Ghidra event handling remains part of pending desktop QA.
+- The graph canvas checks exercise Ghidra's real edge renderer with synthetic vertices/edges: routed branches, self-loops, selection, hover/focus, transparency, and four zoom levels. They also check renderer/arrow/background restoration, preservation of layout/picking hooks, subsequent foreign renderers, and keeping device artwork outside code rectangles. These are offscreen checks, not a live CodeBrowser session.
 - Linux launcher integration checks passed using temporary directories and substitute OS commands, including font copying/cache arguments, PATH and explicit launcher discovery, paths with spaces, repeated setup, and error handling. These ran on macOS, not a native Linux desktop.
 
 Still to verify visually: actual Swing selection/focus rendering, icons in every mapped location, the background panel's runtime behavior, text clipping at different display scales, and Windows/Linux desktop behavior. A graphical Ghidra test process exited before completing in this environment; successful importer and compilation checks are not a claim of full GUI testing. Machine-readable results are in `validation/report.json`, `validation/runtime-check.json`, and `validation/linux-check.json`.
@@ -144,7 +145,7 @@ Use **Edit → Theme → Switch…** to select **Flat Dark** or your previous th
 
 If the Listing skin is enabled, run `ToggleMinecraftListingSkin.java` again before switching themes, or close and reopen the tool.
 
-Likewise, rerun `ToggleRedstoneGraphSkin.java` and `ToggleEnchantingScriptManager.java` to remove their skins. Removing the graph skin also stops its graph-change watcher and restores decorated node icons and borders.
+Likewise, rerun `ToggleRedstoneGraphSkin.java` and `ToggleEnchantingScriptManager.java` to remove their skins. Removing the graph skin also stops its graph-change watcher and restores its edge/vertex renderers, arrow shape, background painter, node icons and borders.
 
 On Linux, the helper's only persistent install is the `fonts/overworld-workbench` directory described above. To uninstall the font, remove that directory and run `fc-cache -f`, then restart Ghidra. It does not edit Ghidra's installation or automatically change its saved theme.
 
