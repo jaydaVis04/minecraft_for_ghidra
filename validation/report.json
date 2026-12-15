@@ -1,7 +1,7 @@
 {
   "target": "Ghidra 12.2 property manifest",
   "status": "static checks passed; see runtime-check.json for actual importer checks",
-  "mapped_properties": 217,
+  "mapped_properties": 223,
   "archive_members": 14,
   "minimum_text_contrast": 4.633,
   "focus_contrast": {
@@ -93,5 +93,5 @@
     "blue/error_bg": 6.85
   },
   "font_sha256": "262e31822e0a75be567b02320bfa092143d871e8a273e529d1c5ab0c04cd215f",
-  "theme_zip_sha256": "27dac8674fad0118886f3e424c7fc76b48ebe19a49b69870484669de66ad518f"
+  "theme_zip_sha256": "5d7baa1b4d0465d2adda0046b54ca7fd62c486b295182c5c34f5c95bf7268033"
 }

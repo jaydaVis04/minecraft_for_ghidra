@@ -128,7 +128,7 @@ def theme_values():
             if key in values: raise ValueError('Duplicate assignment: ' + key)
             values[key] = 'color.overworld.' + role; roles[key] = role
     bind('canvas', 'color.bg', 'color.bg.listing', 'color.bg.decompiler', 'color.bg.byteviewer',
-         'color.bg.fieldpanel', 'color.bg.plugin.functiongraph', 'color.bg.plugin.terminal', 'color.bg.interpreterconsole')
+         'color.bg.fieldpanel', 'color.bg.plugin.terminal', 'color.bg.interpreterconsole')
     bind('panel', '[color]system.color.bg.view', '[color]system.color.bg.tooltip', 'color.bg.tree',
          'color.bg.table.row', 'color.bg.list.row', 'color.bg.combobox.row', 'color.bg.filechooser', 'color.bg.widget.tabs.unselected')
     bind('raised', '[color]system.color.bg.control', '[color]system.color.bg.border', 'color.bg.header.inactive',
@@ -138,7 +138,7 @@ def theme_values():
          'color.fg.header.active', 'color.fg.button', 'color.fg.tree.selected', 'color.fg.filterfield',
          'color.fg.decompiler.variable', 'color.fg.decompiler.message', 'color.fg.listing.fieldname',
          'color.fg.listing.function.variable', 'color.fg.listing.function.variable.assigned',
-         'color.fg.plugin.functiongraph.label.picked', 'color.fg.plugin.functiongraph.label.non.picked',
+
          'color.fg.plugin.terminal', 'color.fg.consoletextpane', 'color.fg.interpreterconsole')
     bind('muted', '[color]system.color.fg.disabled', 'color.fg.disabled', 'color.fg.header.inactive',
          'color.fg.messages.hint', 'color.fg.decompiler.comment', 'color.fg.listing.address', 'color.fg.listing.bytes',
@@ -148,7 +148,7 @@ def theme_values():
          'color.fg.byteviewer.boundary.crossing', 'color.cursor.unfocused')
     bind('selection', '[color]system.color.bg.selected.view', 'color.bg.selection', 'color.bg.selection.listing',
          'color.bg.tree.selected', 'color.bg.header.active', 'color.bg.widget.tabs.selected.active',
-         'color.bg.plugin.functiongraph.vertex.picked', '[laf.color]Table.selectionInactiveBackground')
+         '[laf.color]Table.selectionInactiveBackground')
     bind('current', 'color.bg.currentline', 'color.bg.currentline.listing')
     bind('match', 'color.bg.highlight', 'color.bg.highlight.listing', 'color.bg.find.highlight', 'color.bg.filterfield',
          'color.bg.decompiler.highlights.find', 'color.bg.decompiler.highlights.default',
@@ -158,7 +158,7 @@ def theme_values():
     bind('variable_highlight', 'color.bg.decompiler.current.variable', 'color.bg.decompiler.highlights.middle.mouse',
          'color.bg.listing.highlighter.scoped.write', 'color.bg.plugin.locationreferences.highlight')
     bind('error_bg', 'color.bg.listing.error', 'color.bg.formatted.field.error', 'color.bg.textfield.hint.invalid',
-         'color.bg.decompiler.highlights.special', 'color.bg.plugin.functiongraph.vertex.exit')
+         'color.bg.decompiler.highlights.special')
     bind('edge', 'color.bg.table.grid', 'color.border.bevel.shadow', 'color.fg.listing.separator', 'color.fg.listing.flow.arrow.inactive')
     bind('focus', 'color.border.button.focused', 'color.cursor.focused', 'color.cursor.byteviewer.focused.non.edit')
     bind('green', 'color.fg.decompiler.keyword', 'color.fg.listing.mnemonic', 'color.fg.listing.label.local',
@@ -178,8 +178,20 @@ def theme_values():
     bind('purple', 'color.fg.decompiler.type', 'color.fg.decompiler.special', 'color.fg.listing.function.return.type',
          'color.fg.listing.mnemonic.override', 'color.fg.listing.function.tag', 'color.bg.plugin.bookmark.note')
     bind('wood', 'color.fg.decompiler.parameter', 'color.fg.listing.function.param', 'color.fg.listing.comment.plate')
-    bind('current', 'color.bg.plugin.functiongraph.vertex.entry')
     bind('raised', 'color.bg.plugin.functiongraph.vertex.group')
+    # Function Graph is the redstone circuit: dark dust canvas, powered wire edges,
+    # and a bright entry/selection state. These are semantic roles rather than
+    # hard-coded values so the circuit can be tuned from palette.json.
+    bind('redstone_dark', 'color.bg.plugin.functiongraph')
+    bind('redstone', 'color.bg.plugin.functiongraph.edge.fall.through',
+         'color.bg.plugin.functiongraph.edge.jump.conditional')
+    bind('redstone_wire', 'color.bg.plugin.functiongraph.edge.jump.unconditional',
+         'color.bg.plugin.functiongraph.edge.fall.through.highlight',
+         'color.bg.plugin.functiongraph.edge.jump.conditional.highlight')
+    bind('redstone_glow', 'color.bg.plugin.functiongraph.edge.jump.unconditional.highlight',
+         'color.bg.plugin.functiongraph.vertex.exit', 'color.fg.plugin.functiongraph.label.picked')
+    bind('redstone_lit', 'color.bg.plugin.functiongraph.vertex.entry',
+         'color.bg.plugin.functiongraph.vertex.picked', 'color.fg.plugin.functiongraph.label.non.picked')
     # ANSI hue meanings are retained, including bright and dim variants.
     for variant in ('normal', 'bright', 'dim'):
         for ansi, role in {'black':'muted', 'red':'red', 'green':'green', 'yellow':'gold', 'blue':'blue', 'magenta':'purple', 'cyan':'cyan', 'white':'text'}.items():

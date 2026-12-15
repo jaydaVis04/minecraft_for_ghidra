@@ -29,7 +29,7 @@ def main():
         classpath = os.pathsep.join(map(str, [classes, *jars]))
         compile_result = subprocess.run([str(args.java_home/'bin/javac'), '-proc:none', '-cp', classpath,
                          '-d', str(classes), str(ROOT/'ghidra_scripts/OpenOverworldWorkbench.java'),
-                         str(ROOT/'ghidra_scripts/ToggleMinecraftListingSkin.java'), str(ROOT/'tools/ListingSkinCheck.java'),
+                         str(ROOT/'ghidra_scripts/ToggleMinecraftListingSkin.java'), str(ROOT/'ghidra_scripts/OpenOverworldWelcome.java'), str(ROOT/'tools/ListingSkinCheck.java'),
                          str(ROOT/'tools/GhidraRuntimeCheck.java')], capture_output=True, text=True, timeout=90)
         output.append(compile_result.stdout + compile_result.stderr)
         status = compile_result.returncode

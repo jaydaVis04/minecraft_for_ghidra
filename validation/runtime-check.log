@@ -2,6 +2,6 @@
 PASS: background and Listing skin scripts and runtime harness compiled against installed Ghidra
 
 INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.1.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
-INFO  Using log file: /var/folders/jm/4gjs_ftj5wn5s8xq6q07x83c0000gn/T/overworld-runtime-yhsq1qj9/application.log (LoggingInitialization)  
-PASS: Ghidra 12.1.4 actual theme ZIP import; 195 colors, 26 Monocraft fonts, 17 icons resolved in fresh settings
+INFO  Using log file: /var/folders/jm/4gjs_ftj5wn5s8xq6q07x83c0000gn/T/overworld-runtime-hrdzwna6/application.log (LoggingInitialization)  
+PASS: Ghidra 12.1.4 actual theme ZIP import; 206 colors, 26 Monocraft fonts, 17 icons resolved in fresh settings
 PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation

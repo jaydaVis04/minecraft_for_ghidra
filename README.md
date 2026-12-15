@@ -62,6 +62,12 @@ The skin lasts for the current tool session and affects the **primary Listing on
 
 Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed, including narrow layouts and 1x/1.5x/2x scaling. Full interaction testing in a native Linux Ghidra desktop is still pending.
 
+## Redstone Function Graph and welcome screen
+
+The Function Graph now has a redstone circuit treatment through Ghidra's native theme IDs: a dark dust canvas, red wire edges for fall-through and conditional jumps, powered wire highlights for unconditional flow, and lit redstone entry/selected nodes. It remains semantic: flow types and selected states keep separate colors. Re-import the theme after rebuilding, then open **Function Graph** from CodeBrowser.
+
+For the front end, run `OpenOverworldWelcome.java` from the **Overworld** category. It opens a dockable scenery screen using the original dusk Overworld artwork, Monocraft title lettering, a “Craft Your Next Analysis” welcome message, and a redstone READY indicator. Running it again focuses the existing panel; closing it returns to the normal Ghidra interface. The script does not replace Ghidra's native splash screen or hide project controls, because ordinary `.theme` files cannot install startup code. On Ghidra versions that offer a Script Manager startup-script option, select this script there; otherwise run it once when the front end opens.
+
 ## Optional Overworld background panel
 
 The bundle includes an original dusk landscape and a companion Ghidra script that opens it in a separate, dockable **Overworld Workbench** panel. Code and data panes keep solid backgrounds.
