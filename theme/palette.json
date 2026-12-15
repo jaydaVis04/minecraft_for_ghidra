@@ -19,10 +19,15 @@
   "red": "#F1887D",
   "purple": "#CEA8F3",
   "wood": "#D6B68E",
-  "blue": "#95BDEA"
-  ,"redstone_dark": "#241719"
-  ,"redstone": "#8E3038"
-  ,"redstone_wire": "#C94A4C"
-  ,"redstone_glow": "#FF6A5E"
-  ,"redstone_lit": "#FFB07A"
+  "blue": "#95BDEA",
+  "redstone_dark": "#241719",
+  "redstone": "#E45D63",
+  "redstone_wire": "#FF986C",
+  "redstone_glow": "#FF6A5E",
+  "redstone_lit": "#FFD49C",
+  "redstone_conditional": "#D99DB1",
+  "redstone_highlight": "#FFB8AC",
+  "redstone_selected": "#44302C",
+  "enchanting_obsidian": "#231D32",
+  "enchanting_edge": "#4E365E"
 }

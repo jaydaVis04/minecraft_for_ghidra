@@ -81,12 +81,22 @@ def main():
                 assert {p[3] for p in pixels} <= {0,255}, 'Blurred icon alpha'
                 assert len(set(pixels)) <= 16, 'Icon palette drift'
     foregrounds = ('text','muted','green','grass','cyan','gold','red','purple','wood','blue')
-    backgrounds = ('canvas','panel','selection','current','match','match_active','variable_highlight','error_bg')
+    backgrounds = ('canvas','panel','selection','current','match','match_active','variable_highlight','error_bg',
+                   'redstone_dark','redstone_selected','enchanting_obsidian')
     ratios = {f'{fg}/{bg}':round(contrast(PALETTE[fg],PALETTE[bg]),3) for fg in foregrounds for bg in backgrounds}
     failures = {key:value for key,value in ratios.items() if value < 4.5}
     assert not failures, f'Insufficient foreground contrast: {failures}'
     focus = {bg: round(contrast(PALETTE['focus'], PALETTE[bg]), 3) for bg in ('canvas','panel','raised','selection')}
     assert min(focus.values()) >= 3
+    graph_prefix = 'color.bg.plugin.functiongraph.edge.'
+    graph_colors = {key: PALETTE[value.removeprefix('color.overworld.')] for key, value in values.items() if key.startswith(graph_prefix)}
+    assert len(graph_colors) == 6 and len(set(graph_colors.values())) == 6, 'Flow types and highlights need distinct colors'
+    graph_contrast = {key: round(contrast(value, PALETTE['redstone_dark']), 3) for key, value in graph_colors.items()}
+    assert min(graph_contrast.values()) >= 3, 'Redstone wires must be visible against the graph canvas'
+    for asset in (ROOT/'assets/icons/export').glob('*.png'):
+        width, height, pixels = png_pixels(asset.read_bytes())
+        assert width == height == int(asset.stem.rsplit('-', 1)[1])
+        assert len(set(pixels)) <= 16 and {p[3] for p in pixels} <= {0, 255}, asset
     font = ROOT / 'assets/fonts/Monocraft.ttf'
     assert font.read_bytes()[:4] in (b'\x00\x01\x00\x00',b'OTTO')
     provenance = json.loads((ROOT / 'assets/fonts/source.json').read_text())
@@ -94,7 +104,7 @@ def main():
     report = {'target':'Ghidra 12.2 property manifest','status':'static checks passed; see runtime-check.json for actual importer checks',
               'mapped_properties':len(values)-3-len(PALETTE), 'archive_members':len(names),
               'minimum_text_contrast':min(ratios.values()),'focus_contrast':focus,
-              'contrast_pairs':ratios,'font_sha256':provenance['sha256'],
+              'contrast_pairs':ratios, 'graph_edge_contrast':graph_contrast, 'font_sha256':provenance['sha256'],
               'theme_zip_sha256':hashlib.sha256(archive.read_bytes()).hexdigest()}
     (ROOT/'validation').mkdir(exist_ok=True)
     (ROOT/'validation/report.json').write_text(json.dumps(report,indent=2)+'\n')

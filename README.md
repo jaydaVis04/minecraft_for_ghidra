@@ -62,9 +62,29 @@ The skin lasts for the current tool session and affects the **primary Listing on
 
 Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed, including narrow layouts and 1x/1.5x/2x scaling. Full interaction testing in a native Linux Ghidra desktop is still pending.
 
-## Redstone Function Graph and welcome screen
+## Redstone Function Graph
 
-The Function Graph now has a redstone circuit treatment through Ghidra's native theme IDs: a dark dust canvas, red wire edges for fall-through and conditional jumps, powered wire highlights for unconditional flow, and lit redstone entry/selected nodes. It remains semantic: flow types and selected states keep separate colors. Re-import the theme after rebuilding, then open **Function Graph** from CodeBrowser.
+![Redstone graph skin preview](previews/redstone-graph-preview.png)
+
+Re-import `dist/OverworldWorkbench.theme.zip`, select **Overworld Workbench**, open **Window → Function Graph**, then run **`ToggleRedstoneGraphSkin.java`** from Script Manager's **Overworld** category. Run it again to restore the graph's original frame and node icons.
+
+The skin gives entry blocks a redstone torch, ordinary blocks a quartz repeater with two torch posts, and terminal blocks a redstone lamp. Selected/focused devices light up; the entry torch is always lit. A stone-and-redstone rim surrounds each node, and the graph has a redstone-wire header and device legend. The theme also changes the graph icon to a repeater, its reset icon to a lever, and its layout icon to a comparator; those controls retain their original actions.
+
+Fall-through, conditional, and unconditional edges use distinct red, rose, and copper wire colors, with separate brighter hover/focus colors. Node fills stay dark so code remains readable. **The powered appearance indicates UI selection/focus, not program execution.** The native graph still supplies its actual layout, arrows, code, navigation, and grouping.
+
+The skin follows function changes and grouping while the primary graph is visible. It is session-only; rerun after restarting the tool. It does not skin detached graph snapshots. Its assets and colors are loaded when enabled, so toggle it off before switching themes. The preview uses the actual skin painter and device icons with illustrative nodes and wires; it is not a live Ghidra screenshot.
+
+## Enchanting-table Script Manager
+
+![Enchanting Script Manager preview](previews/enchanting-script-manager-preview.png)
+
+With the updated theme selected, run **`ToggleEnchantingScriptManager.java`** from Script Manager. It adds an open-book enchanting-table emblem, obsidian sides, diamond corner inlays, and original decorative glyphs. The theme gives Script Manager an enchanting-table icon, script directories a bookshelf icon, and API help a book icon.
+
+Filtering, categories, script descriptions, shortcuts, and Run retain their native controls and meanings. The frame reserves space around the existing panel and does not intercept clicks or change script contents. Run the script again to remove it. It lasts for the current tool session; disable it before switching themes. The preview contains illustrative script rows inside the actual frame painter.
+
+Both new scripts compile against Ghidra 12.1.4. Headless checks exercise their rendering and restoration, including frame isolation at three widths and 100%/150%/200% scales. Live function switching, grouping, docking, and Script Manager interaction still need a graphical Ghidra session for full verification.
+
+## Welcome screen
 
 For the front end, run `OpenOverworldWelcome.java` from the **Overworld** category. It opens a dockable scenery screen using the original dusk Overworld artwork, Monocraft title lettering, a “Craft Your Next Analysis” welcome message, and a redstone READY indicator. Running it again focuses the existing panel; closing it returns to the normal Ghidra interface. The script does not replace Ghidra's native splash screen or hide project controls, because ordinary `.theme` files cannot install startup code. On Ghidra versions that offer a Script Manager startup-script option, select this script there; otherwise run it once when the front end opens.
 
@@ -87,7 +107,7 @@ The companion script is plain Java and uses paths relative to the extracted bund
 | --- | --- |
 | `main.sh` | Default Linux font setup and Ghidra launcher |
 | `linux/setup.sh` | Linux font setup; optional `--launch` and `--ghidra` arguments |
-| `dist/OverworldWorkbench.theme.zip` | Importable theme archive with 17 icon assignments |
+| `dist/OverworldWorkbench.theme.zip` | Importable theme archive with 22 icon assignments |
 | `dist/OverworldWorkbench-bundle.zip` | Theme archive, font/license, artwork, companion script, and documentation |
 | `theme/OverworldWorkbench.theme` | Generated theme source; use the ZIP for a fresh install so icons are included |
 | `theme/palette.json` | Shared palette; changing a token updates its semantic assignments |
@@ -95,10 +115,10 @@ The companion script is plain Java and uses paths relative to the extracted bund
 | `assets/icons/source/` | Original RGBA pixel grids; reproducible from `tools/build.py` |
 | `assets/icons/export/` | Creeper, grass, ore, pickaxe, compass, chest, book, graph, and other PNG icons |
 | `assets/backgrounds/` | Original dusk landscape and a seamless dark-stone tile |
-| `ghidra_scripts/` | Optional Listing skin toggle and artwork provider scripts |
+| `ghidra_scripts/` | Listing, redstone graph, and enchanting Script Manager skin toggles; artwork/welcome scripts |
 | `validation/report.json` | Static checks, contrast measurements, and hashes |
 
-The theme maps 217 properties across application chrome, the Listing, Decompiler, Byte Viewer, Function Graph, trees/tables, markers, console, and terminal. Red remains an error/write cue, gold marks constants and warnings, cyan supports navigation and references, and green marks active elements and keywords.
+The theme maps 228 properties across application chrome, the Listing, Decompiler, Byte Viewer, Function Graph, trees/tables, markers, console, and terminal. Red remains an error/write cue in code, gold marks constants and warnings, cyan supports navigation and references, and green marks active elements and keywords. Function Graph uses a dedicated redstone palette for flow edges.
 
 ## Compatibility and verification
 
@@ -106,13 +126,14 @@ The theme maps 217 properties across application chrome, the Listing, Decompiler
 
 Completed locally:
 
-- All 217 mapped IDs matched the recorded Ghidra 12.2 definitions.
+- All 228 mapped IDs matched the recorded Ghidra 12.2 definitions.
 - Archive structure, external icon paths, dimensions, hard alpha edges, and limited icon palettes passed validation.
-- All 80 tested foreground/background combinations exceeded 4.5:1; the lowest measured ratio was **4.633:1**. Focus colors exceeded 3:1 on the tested surfaces.
+- All 110 tested foreground/background combinations exceeded 4.5:1; the lowest measured ratio was **4.633:1**. Focus colors and the six distinct graph wire colors exceeded 3:1 against their tested surfaces.
 - Java 25 loaded the bundled font, verified ASCII coverage and monospaced glyph widths, and rendered the visual proof.
-- Ghidra 12.1.4's actual importer resolved 195 colors (including palette aliases), all 26 Monocraft fonts, and all 17 icon assignments in a fresh profile. Two message-color overrides are specific to 12.2 and have no consumer in 12.1.4; the archive still imports.
+- Ghidra 12.1.4's actual importer resolved 211 colors (including palette aliases), all 26 Monocraft fonts, and all 22 icon assignments in a fresh profile. Two message-color overrides are specific to 12.2 and have no consumer in 12.1.4; the archive still imports.
 - The background companion compiled against the installed Ghidra 12.1.4 APIs.
 - The Listing skin compiled against Ghidra 12.1.4. Its real border painter left code-area pixels untouched across three widths and three scales. Repeated installation, original-border restoration, and preserving a subsequently installed border passed headless checks.
+- The graph and enchanting skins passed offscreen checks for restoration and preserving child controls. The graph's powered/unpowered device rendering changes without changing the node border insets or title. The enchanting frame preserves a test control's action handler. Native Ghidra event handling remains part of pending desktop QA.
 - Linux launcher integration checks passed using temporary directories and substitute OS commands, including font copying/cache arguments, PATH and explicit launcher discovery, paths with spaces, repeated setup, and error handling. These ran on macOS, not a native Linux desktop.
 
 Still to verify visually: actual Swing selection/focus rendering, icons in every mapped location, the background panel's runtime behavior, text clipping at different display scales, and Windows/Linux desktop behavior. A graphical Ghidra test process exited before completing in this environment; successful importer and compilation checks are not a claim of full GUI testing. Machine-readable results are in `validation/report.json`, `validation/runtime-check.json`, and `validation/linux-check.json`.
@@ -122,6 +143,8 @@ Still to verify visually: actual Swing selection/focus rendering, icons in every
 Use **Edit → Theme → Switch…** to select **Flat Dark** or your previous theme. Close the optional Overworld panel. You can remove the custom theme from Ghidra's Theme menu and remove the bundle's Script Directory. The bundled font can remain installed or be removed through the operating system's font manager.
 
 If the Listing skin is enabled, run `ToggleMinecraftListingSkin.java` again before switching themes, or close and reopen the tool.
+
+Likewise, rerun `ToggleRedstoneGraphSkin.java` and `ToggleEnchantingScriptManager.java` to remove their skins. Removing the graph skin also stops its graph-change watcher and restores decorated node icons and borders.
 
 On Linux, the helper's only persistent install is the `fonts/overworld-workbench` directory described above. To uninstall the font, remove that directory and run `fc-cache -f`, then restart Ghidra. It does not edit Ghidra's installation or automatically change its saved theme.
 

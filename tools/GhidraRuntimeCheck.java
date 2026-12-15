@@ -61,12 +61,14 @@ public class GhidraRuntimeCheck {
             int size = id.endsWith(".256") ? 256 : id.endsWith(".128") ? 128 : 16;
             require(icon.getIconWidth() == size && icon.getIconHeight() == size, "Icon size: " + id);
         }
-        require(theme.getIcons().size() == 17, "Lost icon assignments");
+        require(theme.getIcons().size() == 22, "Lost icon assignments");
         require(theme.getFonts().size() == 26, "Lost font assignments");
         System.out.println("PASS: Ghidra " + Application.getApplicationVersion() + " actual theme ZIP import; " +
                 theme.getColors().size() + " colors, " + theme.getFonts().size() + " Monocraft fonts, " +
                 theme.getIcons().size() + " icons resolved in fresh settings");
         ListingSkinCheck.check(root, font, theme);
+        RedstoneGraphCheck.check(root, font, theme);
+        EnchantingSkinCheck.check(root, font, theme);
         if (!gui) return;
 
         SwingUtilities.invokeAndWait(() -> ThemeManager.getInstance().setTheme(theme));

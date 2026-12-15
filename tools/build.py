@@ -90,6 +90,57 @@ def icon_art(kind):
         rect(2, 1, 8, 2, ink); rect(1, 3, 11, 6, ink); rect(3, 9, 7, 2, ink)
         rect(3, 3, 6, 6, teal); rect(4, 3, 5, 5, cyan); rect(4, 3, 4, 2, '#C4F3DB')
         for k in range(5): rect(9 + k, 9 + k, 2, 2, wood)
+    elif kind == 'enchanting':
+        # Obsidian table, diamond corner inlays, red cloth and an open book.
+        rect(1, 8, 14, 7, '#171422'); rect(2, 9, 12, 5, '#34283F')
+        rect(3, 11, 4, 2, '#4E365E'); rect(8, 12, 4, 2, '#251B32')
+        rect(1, 8, 14, 2, '#A84754'); rect(3, 8, 10, 1, '#E67873')
+        rect(1, 10, 2, 4, '#317E85'); rect(13, 10, 2, 4, '#317E85')
+        rect(1, 10, 1, 3, '#71DAD6'); rect(14, 10, 1, 3, '#71DAD6')
+        rect(2, 1, 5, 5, '#654234'); rect(9, 1, 5, 5, '#654234')
+        rect(3, 2, 4, 4, '#E7EBDD'); rect(9, 2, 4, 4, '#E7EBDD')
+        rect(7, 3, 2, 4, '#D6B68E'); rect(3, 6, 4, 1, '#D6B68E'); rect(9, 6, 4, 1, '#D6B68E')
+        rect(4, 3, 2, 1, '#A47340'); rect(10, 4, 2, 1, '#A47340')
+    elif kind == 'bookshelf':
+        rect(1, 1, 14, 14, '#654234'); rect(2, 2, 12, 12, '#34283F')
+        for y in (3, 9):
+            for x, c in ((3, '#CEA8F3'), (6, '#71DAD6'), (9, '#E67873'), (12, '#D6B68E')):
+                rect(x, y, 1 if x == 12 else 2, 4, c)
+        for y in (1, 7, 14): rect(1, y, 14, 1, '#D6B68E')
+    elif kind in ('repeater', 'repeater-off', 'comparator'):
+        # Quartz slab, a redstone trace and two torch posts, seen from above.
+        powered = kind != 'repeater-off'
+        dust = '#F45C52' if powered else '#772F38'
+        tip = '#FFD49C' if powered else '#9E4951'
+        rect(1, 5, 14, 10, '#29262B'); rect(2, 6, 12, 8, '#A8AAA1')
+        rect(2, 5, 12, 2, '#E7EBDD'); rect(2, 13, 12, 1, '#666B69')
+        rect(3, 9, 10, 2, '#742631'); rect(4, 9, 8, 1, dust)
+        for x in ((4, 10) if kind != 'comparator' else (3, 7, 11)):
+            rect(x, 5, 2, 6, '#654234'); rect(x, 4, 2, 3, dust)
+            rect(x, 4, 1, 1, tip)
+        rect(7, 11, 2, 1, '#5C5E59')
+    elif kind in ('torch', 'torch-off'):
+        powered = kind == 'torch'
+        rect(6, 6, 4, 9, '#29262B'); rect(7, 6, 2, 8, '#A47340')
+        rect(7, 7, 1, 6, '#D6B68E')
+        rect(4, 2, 8, 7, '#742631'); rect(5, 2, 6, 5, '#F45C52' if powered else '#9E4951')
+        rect(6, 2, 4, 2, '#FFD49C' if powered else '#772F38')
+        if powered:
+            rect(2, 4, 1, 2, '#F45C52'); rect(13, 3, 1, 2, '#F45C52')
+    elif kind in ('lamp', 'lamp-off'):
+        powered = kind == 'lamp'
+        rect(1, 1, 14, 14, '#29262B'); rect(2, 2, 12, 12, '#654234')
+        for x in (3, 9):
+            for y in (3, 9):
+                rect(x, y, 4, 4, '#FF986C' if powered else '#8B6445')
+                rect(x, y, 3, 2, '#FFD49C' if powered else '#B08356')
+        rect(7, 7, 2, 2, '#E7EBDD' if powered else '#654234')
+    elif kind == 'lever':
+        rect(2, 10, 12, 5, '#29262B'); rect(3, 10, 10, 3, '#A8AAA1')
+        rect(3, 10, 10, 1, '#E7EBDD')
+        for step in range(7): rect(6 + step // 2, 9 - step, 3, 2, '#654234')
+        for step in range(6): rect(7 + step // 2, 9 - step, 1, 1, '#D6B68E')
+        rect(4, 12, 2, 1, '#F45C52')
     elif kind == 'graph':
         rect(7, 3, 2, 8, '#F1887D'); rect(3, 7, 10, 2, '#F1887D')
         for x, y in ((5, 1), (1, 10), (10, 10)):
@@ -106,7 +157,8 @@ def icon_art(kind):
 
 def build_icons():
     ICONS.mkdir(parents=True, exist_ok=True); SOURCES.mkdir(parents=True, exist_ok=True)
-    for name in ('creeper', 'grass', 'ore', 'crafting', 'pickaxe', 'compass', 'chest', 'chest-open', 'save', 'book', 'search', 'graph', 'slot'):
+    for name in ('creeper', 'grass', 'ore', 'crafting', 'pickaxe', 'compass', 'chest', 'chest-open', 'save', 'book', 'search', 'graph', 'slot',
+                 'repeater', 'repeater-off', 'comparator', 'torch', 'torch-off', 'lamp', 'lamp-off', 'lever', 'enchanting', 'bookshelf'):
         pixels = icon_art(name)
         (SOURCES / (name + '.json')).write_text(json.dumps(pixels, separators=(',', ':')) + '\n')
         for size in ((16, 20, 24, 32, 128, 256) if name == 'creeper' else (16, 24, 32)):
@@ -179,19 +231,20 @@ def theme_values():
          'color.fg.listing.mnemonic.override', 'color.fg.listing.function.tag', 'color.bg.plugin.bookmark.note')
     bind('wood', 'color.fg.decompiler.parameter', 'color.fg.listing.function.param', 'color.fg.listing.comment.plate')
     bind('raised', 'color.bg.plugin.functiongraph.vertex.group')
-    # Function Graph is the redstone circuit: dark dust canvas, powered wire edges,
-    # and a bright entry/selection state. These are semantic roles rather than
-    # hard-coded values so the circuit can be tuned from palette.json.
+    # Wire brightness describes hover/focus, not execution or simulated power.
+    # Keep node fills dark enough for the Listing's syntax colors.
     bind('redstone_dark', 'color.bg.plugin.functiongraph')
-    bind('redstone', 'color.bg.plugin.functiongraph.edge.fall.through',
-         'color.bg.plugin.functiongraph.edge.jump.conditional')
-    bind('redstone_wire', 'color.bg.plugin.functiongraph.edge.jump.unconditional',
-         'color.bg.plugin.functiongraph.edge.fall.through.highlight',
-         'color.bg.plugin.functiongraph.edge.jump.conditional.highlight')
-    bind('redstone_glow', 'color.bg.plugin.functiongraph.edge.jump.unconditional.highlight',
-         'color.bg.plugin.functiongraph.vertex.exit', 'color.fg.plugin.functiongraph.label.picked')
-    bind('redstone_lit', 'color.bg.plugin.functiongraph.vertex.entry',
-         'color.bg.plugin.functiongraph.vertex.picked', 'color.fg.plugin.functiongraph.label.non.picked')
+    bind('redstone', 'color.bg.plugin.functiongraph.edge.fall.through')
+    bind('redstone_conditional', 'color.bg.plugin.functiongraph.edge.jump.conditional')
+    bind('redstone_wire', 'color.bg.plugin.functiongraph.edge.jump.unconditional')
+    bind('redstone_highlight', 'color.bg.plugin.functiongraph.edge.fall.through.highlight')
+    bind('redstone_lit', 'color.bg.plugin.functiongraph.edge.jump.conditional.highlight')
+    bind('text', 'color.bg.plugin.functiongraph.edge.jump.unconditional.highlight',
+         'color.fg.plugin.functiongraph.label.non.picked')
+    bind('match_active', 'color.bg.plugin.functiongraph.vertex.entry')
+    bind('error_bg', 'color.bg.plugin.functiongraph.vertex.exit')
+    bind('redstone_selected', 'color.bg.plugin.functiongraph.vertex.picked')
+    bind('gold', 'color.fg.plugin.functiongraph.label.picked')
     # ANSI hue meanings are retained, including bright and dim variants.
     for variant in ('normal', 'bright', 'dim'):
         for ansi, role in {'black':'muted', 'red':'red', 'green':'green', 'yellow':'gold', 'blue':'blue', 'magenta':'purple', 'cyan':'cyan', 'white':'text'}.items():
@@ -209,7 +262,13 @@ def theme_values():
         'icon.docking.application.16': ('creeper', 16), 'icon.docking.application.128': ('creeper', 128),
         'icon.dragon.256': ('creeper', 256), 'icon.decompiler.action.provider': ('creeper', 16),
         'icon.plugin.codebrowser.provider': ('grass', 16), 'icon.plugin.byteviewer.provider': ('ore', 16),
-        'icon.plugin.functiongraph.action.provider': ('graph', 16), 'icon.plugin.datatypes.provider': ('crafting', 16),
+        'icon.plugin.functiongraph.action.provider': ('repeater', 16),
+        'icon.plugin.functiongraph.action.viewer.reset': ('lever', 16),
+        'icon.plugin.functiongraph.action.viewer.layout': ('comparator', 16),
+        'icon.plugin.scriptmanager.provider': ('enchanting', 16),
+        'icon.plugin.scriptmanager.manage': ('bookshelf', 16),
+        'icon.plugin.scriptmanager.api': ('book', 16),
+        'icon.plugin.datatypes.provider': ('crafting', 16),
         'icon.plugin.datatypes.archive.built.in.closed': ('book', 16),
         'icon.plugin.datatypes.archive.built.in.open': ('book', 16),
         'icon.folder.closed': ('chest', 16), 'icon.folder.open': ('chest-open', 16),

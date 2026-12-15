@@ -4,9 +4,11 @@
   "exit_code": 0,
   "gui_test_requested": false,
   "checks": [
-    "PASS: background and Listing skin scripts and runtime harness compiled against installed Ghidra",
-    "PASS: Ghidra 12.1.4 actual theme ZIP import; 206 colors, 26 Monocraft fonts, 17 icons resolved in fresh settings",
-    "PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation"
+    "PASS: all companion scripts and runtime harness compiled against installed Ghidra",
+    "PASS: Ghidra 12.1.4 actual theme ZIP import; 211 colors, 26 Monocraft fonts, 22 icons resolved in fresh settings",
+    "PASS: Listing skin compiled; actual border painter preserves code pixels at 3 widths and 1x/1.5x/2x; repeat install, restore, foreign-border preservation",
+    "PASS: redstone device on/off rendering, unchanged node insets/children/title, reversible borders, frame content isolation at 3 sizes and scales",
+    "PASS: enchanting frame toggle/restore, existing control action preserved, no paint over controls at 3 sizes and scales"
   ],
-  "theme_zip_sha256": "5d7baa1b4d0465d2adda0046b54ca7fd62c486b295182c5c34f5c95bf7268033"
+  "theme_zip_sha256": "5f8af45b6bd87524debe1ba4f9c32c1b850b10ad104ba40211c536715c959a15"
 }

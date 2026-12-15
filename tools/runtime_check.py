@@ -28,13 +28,13 @@ def main():
         classes.mkdir()
         classpath = os.pathsep.join(map(str, [classes, *jars]))
         compile_result = subprocess.run([str(args.java_home/'bin/javac'), '-proc:none', '-cp', classpath,
-                         '-d', str(classes), str(ROOT/'ghidra_scripts/OpenOverworldWorkbench.java'),
-                         str(ROOT/'ghidra_scripts/ToggleMinecraftListingSkin.java'), str(ROOT/'ghidra_scripts/OpenOverworldWelcome.java'), str(ROOT/'tools/ListingSkinCheck.java'),
+                         '-d', str(classes), *map(str, sorted((ROOT/'ghidra_scripts').glob('*.java'))),
+                         str(ROOT/'tools/ListingSkinCheck.java'), str(ROOT/'tools/RedstoneGraphCheck.java'), str(ROOT/'tools/EnchantingSkinCheck.java'),
                          str(ROOT/'tools/GhidraRuntimeCheck.java')], capture_output=True, text=True, timeout=90)
         output.append(compile_result.stdout + compile_result.stderr)
         status = compile_result.returncode
         if status == 0:
-            output.append('PASS: background and Listing skin scripts and runtime harness compiled against installed Ghidra\n')
+            output.append('PASS: all companion scripts and runtime harness compiled against installed Ghidra\n')
             command = [str(args.java_home/'bin/java'), '-Djava.awt.headless=' + str(not args.gui).lower(),
                        '-Dapplication.settingsdir=' + str(temp/'settings'),
                        '-Dapplication.cachedir=' + str(temp/'cache'),
