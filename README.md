@@ -62,6 +62,10 @@ The skin lasts for the current tool session and affects the **primary Listing on
 
 Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed, including narrow layouts and 1x/1.5x/2x scaling. Full interaction testing in a native Linux Ghidra desktop is still pending.
 
+## Apply the complete look with one script
+
+After importing and selecting the theme and adding the extracted `ghidra_scripts` folder to Script Manager, run **`ApplyOverworldTheme.java`** from the **Overworld** category. It opens the scenery and welcome panels, then enables the Listing, Function Graph, and Script Manager skins. Already enabled skins are left alone, so running it again will not switch them off. Open CodeBrowser, Function Graph, and Script Manager first; unavailable parts are reported while the remaining steps continue. Use each individual `Toggle…Skin.java` script to remove a skin.
+
 ## Redstone Function Graph
 
 ![Redstone graph skin preview](previews/redstone-graph-preview.png)

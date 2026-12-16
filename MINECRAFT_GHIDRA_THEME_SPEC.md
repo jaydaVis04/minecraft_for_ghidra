@@ -143,6 +143,8 @@ If Java cannot resolve Monocraft, fix the font installation and restart Ghidra. 
 
 ## Execution plan for the implementing agent
 
+**One-command setup:** `ghidra_scripts/ApplyOverworldTheme.java` runs the artwork/welcome panels and all three toggle skins from Script Manager. It detects already-enabled skins and leaves them enabled. It reports unavailable providers and continues applying the remaining surfaces. Run after opening CodeBrowser, Function Graph, and Script Manager; retain individual toggles for removal.
+
 1. **Establish a baseline.** Record Ghidra version, OS, Java runtime, screen scale, Flat Dark screenshots, and the Theme Editor's actual IDs. Export a clean starter `.theme`. Make a checklist from the surface table above.
 2. **Build the token map.** Set base surfaces, readable foregrounds, selection, focus, and status colors. Import or reload the theme and correct any parser warnings immediately.
 3. **Style core work panes.** Finish Listing and Decompiler before polishing chrome. Test real program data with bright syntax and with selections/search matches; adjust colors by semantic role.
