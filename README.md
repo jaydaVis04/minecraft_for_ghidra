@@ -14,7 +14,7 @@ Extract [the complete bundle](dist/OverworldWorkbench-bundle.zip), open a termin
 sh main.sh
 ```
 
-This installs the bundled **Monocraft Minecraft-style font** for your Linux user, refreshes Fontconfig, and opens `ghidraRun` from your PATH. In Ghidra, choose **Edit → Theme → Import…** and select `dist/OverworldWorkbench.theme.zip` from the extracted folder. Choose **Overworld Workbench** if prompted. The launcher does not automatically import or select the theme.
+On first launch, this installs the bundled **Monocraft Minecraft-style font**, adds the startup extension and theme to your Ghidra user profile, and opens Ghidra. The Overworld Workbench theme is selected automatically, the welcome scenery appears in the Project Window, and CodeBrowser applies Minecraft frames to its Listing, Decompiler, and other available panels. The extension also detects Function Graph and Script Manager when you open them and applies their redstone and enchanting skins. It compiles against your Ghidra installation, so a JDK with `javac` must be available through `JAVA_HOME` or `PATH`.
 
 If Ghidra is not on PATH, supply its extracted installation folder:
 
@@ -24,15 +24,15 @@ sh main.sh --ghidra "/opt/ghidra"
 
 You may also pass the full path to `ghidraRun` or set `GHIDRA_INSTALL_DIR`. Paths with spaces are supported. The case-sensitive command is **`ghidraRun`**. Ghidra and the JDK required by your Ghidra release must already be installed; the launcher uses Ghidra's own Java selection. See [Ghidra's official setup instructions](https://github.com/NationalSecurityAgency/ghidra#install).
 
-Run this in a graphical Linux desktop terminal. For Wayland desktops, ensure the display support required by your Ghidra/JDK is available; a display environment variable alone does not prove Java can connect. Font setup alone also works without a desktop:
+Run this in a graphical Linux desktop terminal. For Wayland desktops, ensure the display support required by your Ghidra/JDK is available; a display environment variable alone does not prove Java can connect. To install the setup without launching Ghidra:
 
 ```sh
-sh linux/setup.sh
+sh linux/setup.sh --ghidra "/opt/ghidra"
 ```
 
-The helper requires your distribution's `fontconfig` package (`fc-cache`), uses no downloads or `sudo`, and installs the font and license in `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/overworld-workbench`. This follows [Fontconfig's user font configuration](https://www.freedesktop.org/software/fontconfig/fontconfig-user.html). Close any existing Ghidra instance and restart it after installing the font. You can check font discovery with `fc-match Monocraft`.
+The helper requires your distribution's `fontconfig` package (`fc-cache`) and a JDK, uses no downloads or `sudo`, and installs the font and license in `${XDG_DATA_HOME:-$HOME/.local/share}/fonts/overworld-workbench`. It follows [Fontconfig's user font configuration](https://www.freedesktop.org/software/fontconfig/fontconfig-user.html). Close any existing Ghidra instance and restart it after first setup. Check font discovery with `fc-match Monocraft`.
 
-Keep the extracted bundle in place if you use the optional background panel below. Opening the ZIP in a file manager only previews its contents; import the theme ZIP through Ghidra.
+The installer copies the scripts and art into Ghidra's user extension directory, so the bundle can be moved or removed after setup. Opening the ZIP in a file manager only previews its contents.
 
 ## Manual installation (all platforms)
 
@@ -62,9 +62,11 @@ The skin lasts for the current tool session and affects the **primary Listing on
 
 Compilation against Ghidra 12.1.4 and headless rendering/lifecycle checks passed, including narrow layouts and 1x/1.5x/2x scaling. Full interaction testing in a native Linux Ghidra desktop is still pending.
 
-## Apply the complete look with one script
+## Automatic startup and manual controls
 
-After importing and selecting the theme and adding the extracted `ghidra_scripts` folder to Script Manager, run **`ApplyOverworldTheme.java`** from the **Overworld** category. It opens the scenery and welcome panels, then enables the Listing, Function Graph, and Script Manager skins. Already enabled skins are left alone, so running it again will not switch them off. Open CodeBrowser, Function Graph, and Script Manager first; unavailable parts are reported while the remaining steps continue. Use each individual `Toggle…Skin.java` script to remove a skin.
+Linux startup selects the theme and applies available skins automatically. To use the one-command setup manually on another platform, add the bundle's `ghidra_scripts` directory to Script Manager and run **`ApplyOverworldTheme.java`** from the **Overworld** category. It adds grass-and-stone headers to the Listing, Decompiler, Byte Viewer, Console, and available navigation/data panels, then skins an already-open Function Graph and Script Manager. Run **`ToggleMinecraftWorkspaceSkin.java`** to remove or restore shared headers; individual toggle scripts control specialized panels.
+
+The shared headers reserve 62 pixels above and 8 pixels at the sides of each panel so the code, bytes, and navigation controls remain readable. Startup applies them when CodeBrowser opens; tool windows opened later can use the manual workspace command.
 
 ## Redstone Function Graph
 
@@ -90,7 +92,7 @@ Both new scripts compile against Ghidra 12.1.4. Headless checks exercise their r
 
 ## Welcome screen
 
-For the front end, run `OpenOverworldWelcome.java` from the **Overworld** category. It opens a dockable scenery screen using the original dusk Overworld artwork, Monocraft title lettering, a “Craft Your Next Analysis” welcome message, and a redstone READY indicator. Running it again focuses the existing panel; closing it returns to the normal Ghidra interface. The script does not replace Ghidra's native splash screen or hide project controls, because ordinary `.theme` files cannot install startup code. On Ghidra versions that offer a Script Manager startup-script option, select this script there; otherwise run it once when the front end opens.
+On Linux, the Project Window opens a dockable scenery screen automatically using the original dusk landscape, Monocraft lettering, a “Craft Your Next Analysis” welcome message, and a redstone READY indicator. On other platforms, run `OpenOverworldWelcome.java` from the **Overworld** category. Running it again focuses the existing panel; closing it returns to the normal Ghidra interface. It does not replace Ghidra's native splash screen or hide project controls.
 
 ## Optional Overworld background panel
 
@@ -109,8 +111,9 @@ The companion script is plain Java and uses paths relative to the extracted bund
 
 | File or folder | Purpose |
 | --- | --- |
-| `main.sh` | Default Linux font setup and Ghidra launcher |
-| `linux/setup.sh` | Linux font setup; optional `--launch` and `--ghidra` arguments |
+| `main.sh` | Default Linux font, extension, theme setup, and Ghidra launcher |
+| `linux/setup.sh` | Linux per-user font/theme/startup extension setup; optional `--launch` and `--ghidra` arguments |
+| `extension/` and `tools/install_linux.py` | Startup plugin source and per-user Linux installer |
 | `dist/OverworldWorkbench.theme.zip` | Importable theme archive with 22 icon assignments |
 | `dist/OverworldWorkbench-bundle.zip` | Theme archive, font/license, artwork, companion script, and documentation |
 | `theme/OverworldWorkbench.theme` | Generated theme source; use the ZIP for a fresh install so icons are included |
@@ -119,7 +122,7 @@ The companion script is plain Java and uses paths relative to the extracted bund
 | `assets/icons/source/` | Original RGBA pixel grids; reproducible from `tools/build.py` |
 | `assets/icons/export/` | Creeper, grass, ore, pickaxe, compass, chest, book, graph, and other PNG icons |
 | `assets/backgrounds/` | Original dusk landscape and a seamless dark-stone tile |
-| `ghidra_scripts/` | Listing, redstone graph, and enchanting Script Manager skin toggles; artwork/welcome scripts |
+| `ghidra_scripts/` | One-command setup, shared workspace headers, Listing, redstone graph, enchanting Script Manager, and artwork/welcome scripts |
 | `validation/report.json` | Static checks, contrast measurements, and hashes |
 
 The theme maps 228 properties across application chrome, the Listing, Decompiler, Byte Viewer, Function Graph, trees/tables, markers, console, and terminal. Red remains an error/write cue in code, gold marks constants and warnings, cyan supports navigation and references, and green marks active elements and keywords. Function Graph uses a dedicated redstone palette for flow edges.
@@ -151,7 +154,7 @@ If the Listing skin is enabled, run `ToggleMinecraftListingSkin.java` again befo
 
 Likewise, rerun `ToggleRedstoneGraphSkin.java` and `ToggleEnchantingScriptManager.java` to remove their skins. Removing the graph skin also stops its graph-change watcher and restores its edge/vertex renderers, arrow shape, background painter, node icons and borders.
 
-On Linux, the helper's only persistent install is the `fonts/overworld-workbench` directory described above. To uninstall the font, remove that directory and run `fc-cache -f`, then restart Ghidra. It does not edit Ghidra's installation or automatically change its saved theme.
+On Linux, the helper installs the font under `fonts/overworld-workbench` and the extension/theme in Ghidra's user settings directory. To remove startup behavior, remove `Extensions/OverworldWorkbench`, the `OverworldWorkbench.theme` file, and the `<PACKAGE NAME="OverworldWorkbench" />` entry from `tools/CodeBrowser.tool`. Remove the font directory and run `fc-cache -f` to uninstall Monocraft. The installer does not edit Ghidra's installation directory.
 
 ## Rebuild
 

@@ -2,7 +2,7 @@
 
 ## Mission
 
-**Platform requirement:** Linux is the default installation and launch experience. The top-level `main.sh` installs the bundled Monocraft font for the current user and launches `ghidraRun`; `linux/setup.sh` supports font-only setup. Honor `XDG_DATA_HOME`, permit paths with spaces, use Linux's case-sensitive filenames, preserve executable bits in ZIP releases, and avoid hardcoded macOS paths or a `sudo` requirement. Keep manual macOS/Windows instructions secondary. Import the theme explicitly through Ghidra's Theme menu. The background remains the original Minecraft-inspired Overworld landscape.
+**Platform requirement:** Linux is the default installation and launch experience. The top-level `main.sh` installs the bundled Monocraft font, copies the theme and startup extension into the current user's Ghidra profile, configures CodeBrowser to load the extension, and launches `ghidraRun`. `linux/setup.sh` supports setup without launching Ghidra. Honor `XDG_CONFIG_HOME` and `XDG_DATA_HOME`, permit paths with spaces, use Linux's case-sensitive filenames, preserve executable bits in ZIP releases, and avoid hardcoded macOS paths or a `sudo` requirement. A supported JDK with `javac` must be available to compile the extension for the detected Ghidra release. Keep manual macOS/Windows instructions secondary. The startup extension selects the installed theme and applies the existing scripts; the background remains the original Minecraft-inspired Overworld landscape.
 
 **Function Graph:** `ToggleRedstoneGraphSkin.java` decorates the primary `FGProvider` using public APIs. Use original quartz repeater sprites on basic-block headers, a torch on entry blocks, and a lamp on terminal blocks. Selected/focused devices light up; this must never be described as execution tracing. Keep the native vertex border insets and code children intact, preserve original labels and icons, and restore only owned decorations. A 750 ms coalesced Swing timer observes visible graph membership so function switches and grouping acquire the skin. Stop it and restore decorations on disable or disposal. Keep all six flow/highlight colors distinct with >=3:1 canvas contrast; use dark node fills that retain >=4.5:1 syntax contrast. Repeater, lever, and comparator toolbar icons retain Ghidra's existing actions. Label previews as illustrative; compilation/offscreen checks do not replace desktop QA.
 
@@ -10,11 +10,11 @@
 
 **Script Manager:** `ToggleEnchantingScriptManager.java` applies a removable compound border to the actual Script Manager provider. Its enchanting table has an open book, an obsidian base, diamond corners, and original geometric glyphs. Reserve top/left/bottom/right insets of 76/12/30/12 logical pixels plus the old border. Never replace the script table, filter, categories, shortcuts or Run handlers. Use original enchanting-table, bookshelf and book icons for the provider, directories and API help. Preserve previous borders across reruns/class reloads; leave subsequently installed borders intact. This is a session-only skin.
 
-**Welcome surface:** `OpenOverworldWelcome.java` supplies an opt-in scenery panel using the original dusk landscape. A theme archive cannot execute startup code or replace Ghidra's native splash.
+**Welcome surface:** `OpenOverworldWelcome.java` supplies a scenery panel using the original dusk landscape. The Linux startup extension opens it in the Project Window and automatically applies skins as CodeBrowser launches and auxiliary providers become available. A theme archive cannot replace Ghidra's native splash.
 
 Build an unmistakably Minecraft-inspired, genuinely comfortable Ghidra theme. A person should recognize the block-world language at a glance from the creeper mark, grass-and-stone palette, square item-slot framing, and pixel art details. A reverse engineer should still be able to read a long decompilation, distinguish code states, and find the focused control immediately.
 
-The primary deliverable is an importable **dark Ghidra theme** with original pixel-art icons. Create matching background artwork and make a serious attempt to display it in a safe, non-data area of Ghidra. A Java extension for in-app artwork is a separate, opt-in deliverable if the native theme system cannot paint the desired background. Do not let art interfere with the Listing, Decompiler, Byte Viewer, or other dense data views.
+The primary deliverable is an importable **dark Ghidra theme** with original pixel-art icons. Create matching background artwork and display it in a safe, non-data area of Ghidra through the Linux startup extension. Do not let art interfere with the Listing, Decompiler, Byte Viewer, or other dense data views.
 
 ## Source of truth and scope
 
@@ -143,7 +143,9 @@ If Java cannot resolve Monocraft, fix the font installation and restart Ghidra. 
 
 ## Execution plan for the implementing agent
 
-**One-command setup:** `ghidra_scripts/ApplyOverworldTheme.java` runs the artwork/welcome panels and all three toggle skins from Script Manager. It detects already-enabled skins and leaves them enabled. It reports unavailable providers and continues applying the remaining surfaces. Run after opening CodeBrowser, Function Graph, and Script Manager; retain individual toggles for removal.
+**Automatic Linux setup:** the per-user `OverworldWorkbenchPlugin` selects the theme at startup, opens the welcome scenery in the Project Window, applies shared workspace frames on CodeBrowser startup, and watches for Function Graph and Script Manager providers so their skins are applied when opened. The plugin reuses scripts in `ghidra_scripts/`; keep one-command manual setup available through `ApplyOverworldTheme.java` on other platforms. Individual toggles remain available for removal.
+
+**Workspace headers:** `ToggleMinecraftWorkspaceSkin.java` adds the same removable grass/dirt header and stone frame to Listing, Decompiler, Byte Viewer, Console, Project Window, and available navigation/data providers across currently running Ghidra tools. Keep code and data view interiors untouched. Store restoration borders on each component with JDK-only values; restore only owned borders. Exclude Function Graph and Script Manager, which have dedicated skins. Newly opened tools can be styled by running the workspace command again.
 
 1. **Establish a baseline.** Record Ghidra version, OS, Java runtime, screen scale, Flat Dark screenshots, and the Theme Editor's actual IDs. Export a clean starter `.theme`. Make a checklist from the surface table above.
 2. **Build the token map.** Set base surfaces, readable foregrounds, selection, focus, and status colors. Import or reload the theme and correct any parser warnings immediately.

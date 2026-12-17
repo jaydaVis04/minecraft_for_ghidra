@@ -26,15 +26,7 @@ public class ApplyOverworldTheme extends GhidraScript {
         runStep("OpenOverworldWorkbench.java");
         runStep("OpenOverworldWelcome.java");
 
-        CodeViewerService codeViewer = state.getTool().getService(CodeViewerService.class);
-        if (codeViewer == null || codeViewer.getListingPanel() == null) {
-            unavailable++;
-            println("Listing skin skipped: open a CodeBrowser Listing first.");
-        } else if (codeViewer.getListingPanel().getClientProperty("overworld.listing.skin") != null) {
-            alreadyEnabled++;
-        } else {
-            runStep("ToggleMinecraftListingSkin.java");
-        }
+        runStep("ToggleMinecraftWorkspaceSkin.java", new String[]{"--ensure"});
 
         Object graphProvider = state.getTool().getComponentProvider("Function Graph");
         if (!(graphProvider instanceof FGProvider)) {
@@ -62,8 +54,13 @@ public class ApplyOverworldTheme extends GhidraScript {
     }
 
     private void runStep(String script) {
+        runStep(script, null);
+    }
+
+    private void runStep(String script, String[] args) {
         try {
-            runScript(script, state);
+            if (args == null) runScript(script, state);
+            else runScript(script, args, state);
             attempted++;
         } catch (Exception error) {
             unavailable++;

@@ -13,6 +13,7 @@ import generic.theme.GThemeValueMap;
 import generic.theme.ThemeManager;
 import ghidra.app.script.GhidraScript;
 import ghidra.app.services.CodeViewerService;
+import docking.ComponentProvider;
 
 public class ToggleMinecraftListingSkin extends GhidraScript {
     private static final String KEY = "overworld.listing.skin";
@@ -21,6 +22,11 @@ public class ToggleMinecraftListingSkin extends GhidraScript {
     public void run() throws Exception {
         if (state.getTool() == null) {
             printerr("Open this script in Ghidra's graphical CodeBrowser.");
+            return;
+        }
+        String[] args = getScriptArgs();
+        if (args != null && args.length > 0 && ("--workspace".equals(args[0]) || "--workspace-ensure".equals(args[0]))) {
+            toggleWorkspace("--workspace-ensure".equals(args[0]));
             return;
         }
         CodeViewerService viewer = state.getTool().getService(CodeViewerService.class);
@@ -80,13 +86,99 @@ public class ToggleMinecraftListingSkin extends GhidraScript {
         return true;
     }
 
+    private void toggleWorkspace(boolean forceEnable) throws Exception {
+        Path root = getSourceFile().getFile(false).toPath().getParent().getParent();
+        var tool = state.getTool();
+        java.util.List<ghidra.framework.plugintool.PluginTool> tools =
+            new java.util.ArrayList<>(java.util.Arrays.asList(tool.getToolServices().getRunningTools()));
+        if (!tools.contains(tool)) tools.add(tool);
+        boolean anyEnabled = tools.stream().map(t -> SwingUtilities.getRootPane(t.getToolFrame()))
+            .filter(java.util.Objects::nonNull)
+            .anyMatch(pane -> Boolean.TRUE.equals(pane.getClientProperty("overworld.workspace.enabled")));
+        boolean remove = !forceEnable && anyEnabled;
+        Runnable change = () -> {
+            GThemeValueMap colors = ThemeManager.getInstance().getCurrentValues();
+            if (colors.getColor("color.overworld.grass") == null) {
+                printerr("Import and select Overworld Workbench in Edit > Theme first."); return;
+            }
+            int changed = 0;
+            try {
+                if (remove) {
+                    for (var target : tools) {
+                        CodeViewerService code = target.getService(CodeViewerService.class);
+                        if (code != null && code.getListingPanel() != null &&
+                                Boolean.TRUE.equals(code.getListingPanel().getClientProperty("overworld.workspace.owns.listing"))) {
+                            changed += removeSkin(code.getListingPanel()) ? 1 : 0;
+                            code.getListingPanel().putClientProperty("overworld.workspace.owns.listing", null);
+                        }
+                        for (String name : WORKSPACE_PROVIDERS) {
+                            ComponentProvider provider = target.getComponentProvider(name);
+                            if (provider != null) changed += removeWorkspace(provider.getComponent(), name);
+                        }
+                        JRootPane pane = SwingUtilities.getRootPane(target.getToolFrame());
+                        if (pane != null) pane.putClientProperty("overworld.workspace.enabled", null);
+                    }
+                    println("Minecraft workspace frames removed from " + changed + " panels.");
+                } else {
+                    Font font = Font.createFont(Font.TRUETYPE_FONT, root.resolve("assets/fonts/Monocraft.ttf").toFile());
+                    for (var target : tools) {
+                        CodeViewerService code = target.getService(CodeViewerService.class);
+                        if (code != null && code.getListingPanel() != null && code.getListingPanel().getClientProperty(KEY) == null) {
+                            installSkin(code.getListingPanel(), root, font, colors);
+                            code.getListingPanel().putClientProperty("overworld.workspace.owns.listing", Boolean.TRUE);
+                            changed++;
+                        }
+                        for (String name : WORKSPACE_PROVIDERS) {
+                            ComponentProvider provider = target.getComponentProvider(name);
+                            if (provider != null) changed += installWorkspace(provider.getComponent(), root, font, colors, name);
+                        }
+                        JRootPane pane = SwingUtilities.getRootPane(target.getToolFrame());
+                        if (pane != null) pane.putClientProperty("overworld.workspace.enabled", Boolean.TRUE);
+                    }
+                    println("Minecraft workspace frames enabled across " + tools.size() + " open Ghidra tools (" + changed + " panels).");
+                }
+            } catch (Exception error) {
+                printerr("Cannot update workspace frames. Keep assets with ghidra_scripts: " + error.getMessage());
+            }
+        };
+        if (SwingUtilities.isEventDispatchThread()) change.run();
+        else SwingUtilities.invokeAndWait(change);
+    }
+
+    private static final String[] WORKSPACE_PROVIDERS = {
+        "Decompiler", "Byte Viewer", "Console", "Program Trees", "Symbol Tree",
+        "Data Type Manager", "Memory Map", "Defined Strings", "Equate Table", "Function Call Trees", "FrontEnd"
+    };
+
+    private static int installWorkspace(JComponent panel, Path root, Font font, GThemeValueMap colors, String title) throws IOException {
+        if (panel == null || panel.getClientProperty("overworld.workspace." + title) != null) return 0;
+        Border original = panel.getBorder();
+        Border frame = new CompoundBorder(new MinecraftFrame(root, font, colors, title.toUpperCase()), original);
+        panel.putClientProperty("overworld.workspace." + title, new Border[]{original, frame});
+        panel.setBorder(frame); panel.revalidate(); panel.repaint(); return 1;
+    }
+
+    private static int removeWorkspace(JComponent panel, String title) {
+        if (panel == null) return 0;
+        Object saved = panel.getClientProperty("overworld.workspace." + title);
+        if (!(saved instanceof Border[] borders)) return 0;
+        if (panel.getBorder() == borders[1]) panel.setBorder(borders[0]);
+        panel.putClientProperty("overworld.workspace." + title, null);
+        panel.revalidate(); panel.repaint(); return 1;
+    }
+
     private static final class MinecraftFrame extends AbstractBorder {
         private static final int TOP = 62, SIDE = 8, BOTTOM = 10;
         private final Color canvas, panel, raised, edge, text, muted, grass, wood;
         private final BufferedImage creeper, pickaxe;
         private final Font title, subtitle;
 
+        private final String panelTitle;
         MinecraftFrame(Path root, Font font, GThemeValueMap colors) throws IOException {
+            this(root, font, colors, "LISTING");
+        }
+        MinecraftFrame(Path root, Font font, GThemeValueMap colors, String panelTitle) throws IOException {
+            this.panelTitle = panelTitle;
             canvas = color(colors, "canvas"); panel = color(colors, "panel");
             raised = color(colors, "raised"); edge = color(colors, "edge");
             text = color(colors, "text"); muted = color(colors, "muted");
@@ -153,7 +245,7 @@ public class ToggleMinecraftListingSkin extends GhidraScript {
                 Graphics2D labels = (Graphics2D) g.create();
                 try {
                     labels.clipRect(56, 14, Math.max(0, width - 112), 44);
-                    labels.setFont(title); labels.setColor(text); labels.drawString("LISTING", 56, 34);
+                    labels.setFont(title); labels.setColor(text); labels.drawString(panelTitle, 56, 34);
                     if (width >= 330) {
                         labels.setFont(subtitle); labels.setColor(muted);
                         labels.drawString("OVERWORLD WORKBENCH", 56, 51);

@@ -11,7 +11,7 @@ assert hashlib.sha256(theme.read_bytes()).hexdigest() == report['theme_zip_sha25
 files = [ROOT/'README.md', ROOT/'MINECRAFT_GHIDRA_THEME_SPEC.md', ROOT/'main.sh', theme,
          ROOT/'previews/theme-preview.png', ROOT/'previews/listing-skin-preview.png', ROOT/'previews/redstone-graph-preview.png',
          ROOT/'previews/enchanting-script-manager-preview.png']
-for directory in ('assets/fonts', 'assets/backgrounds', 'assets/icons', 'ghidra_scripts', 'theme', 'tools', 'linux', 'validation'):
+for directory in ('assets/fonts', 'assets/backgrounds', 'assets/icons', 'ghidra_scripts', 'extension', 'theme', 'tools', 'linux', 'validation'):
     files += sorted((ROOT/directory).rglob('*'))
 destination = ROOT / 'dist/OverworldWorkbench-bundle.zip'
 with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as archive:

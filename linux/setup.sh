@@ -7,8 +7,9 @@ usage() {
 Usage: sh linux/setup.sh [--launch] [--ghidra /path/to/ghidra-or-ghidraRun]
 
 Installs Monocraft in ${XDG_DATA_HOME:-$HOME/.local/share}/fonts/overworld-workbench.
+Installs the Overworld startup extension and persists its CodeBrowser plugin setting.
 Refreshes Fontconfig. No sudo or downloads required.
---launch starts Ghidra after setup; import the theme using Edit > Theme > Import.
+--launch starts Ghidra after setup with the theme and available panel skins enabled.
 Launcher selection: --ghidra, GHIDRA_INSTALL_DIR, then ghidraRun on PATH.
 EOF
 }
@@ -42,16 +43,16 @@ command -v fc-cache >/dev/null 2>&1 || {
     exit 1
 }
 
+if [ -z "$ghidra_path" ]; then
+    ghidra_path=$(command -v ghidraRun || true)
+elif [ -d "$ghidra_path" ]; then
+    ghidra_path=$ghidra_path/ghidraRun
+fi
+[ -n "$ghidra_path" ] && [ -f "$ghidra_path" ] && [ -x "$ghidra_path" ] || {
+    echo 'Cannot find executable ghidraRun. Use --ghidra /path/to/ghidra or put ghidraRun on PATH.' >&2
+    exit 1
+}
 if [ "$launch" = true ]; then
-    if [ -z "$ghidra_path" ]; then
-        ghidra_path=$(command -v ghidraRun || true)
-    elif [ -d "$ghidra_path" ]; then
-        ghidra_path=$ghidra_path/ghidraRun
-    fi
-    [ -n "$ghidra_path" ] && [ -f "$ghidra_path" ] && [ -x "$ghidra_path" ] || {
-        echo 'Cannot find executable ghidraRun. Use --ghidra /path/to/ghidra or put ghidraRun on PATH.' >&2
-        exit 1
-    }
     if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
         echo 'Open this helper in a graphical desktop terminal to launch Ghidra. Omit --launch for font setup only.' >&2
         exit 1
@@ -63,8 +64,8 @@ cp "$bundle_dir/assets/fonts/Monocraft.ttf" "$font_dir/Monocraft.ttf"
 cp "$bundle_dir/assets/fonts/OFL.txt" "$font_dir/OFL.txt"
 fc-cache -f "$font_dir"
 printf '\nMonocraft installed in: %s\n' "$font_dir"
-printf 'Restart any running Ghidra instance, then use Edit > Theme > Import:\n  %s\n' "$bundle_dir/dist/OverworldWorkbench.theme.zip"
-printf 'Optional background: add %s to Script Manager and run OpenOverworldWorkbench.java.\n' "$bundle_dir/ghidra_scripts"
+python3 "$bundle_dir/tools/install_linux.py" "$ghidra_path"
+printf 'The Overworld theme and startup skins are installed for this Ghidra profile.\n'
 
 if [ "$launch" = true ]; then
     exec "$ghidra_path"
