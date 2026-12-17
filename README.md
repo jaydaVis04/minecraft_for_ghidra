@@ -26,6 +26,8 @@ Run setup once with all Ghidra windows closed, pointing to the installation you 
 
 Setup uses Ghidra's LaunchSupport to select its supported JDK, compiles the profile helper, and runs the compiled class. This avoids errors treating `OverworldProfileSetup.java` as a Java class name when the terminal's default Java differs from Ghidra's saved JDK.
 
+The profile helper is embedded in `tools/install_linux.py` and generated in a temporary directory during setup. No separate `OverworldProfileSetup.java` file needs to be copied or committed.
+
 Launcher discovery supports symlinks and packaged wrappers such as `/usr/bin/ghidraRun`. It reads literal paths in wrappers and checks common Linux installation locations under `/usr/share`, `/usr/lib`, `/usr/local`, and `/opt`. Setup prints the detected installation. If several installations match, use `--ghidra` to select the intended folder.
 
 You may also pass the full path to `ghidraRun` or set `GHIDRA_INSTALL_DIR`. Paths with spaces are supported. The case-sensitive command is **`ghidraRun`**. Ghidra and the JDK required by your Ghidra release must already be installed; the launcher uses Ghidra's own Java selection. See [Ghidra's official setup instructions](https://github.com/NationalSecurityAgency/ghidra#install).

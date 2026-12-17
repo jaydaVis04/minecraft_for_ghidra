@@ -22,6 +22,59 @@ SCRIPTS = (
     "ToggleRedstoneGraphSkin.java", "ToggleEnchantingScriptManager.java",
 )
 
+# Keep the small profile helper with the installer so a checkout cannot omit it.
+PROFILE_HELPER_SOURCE = r'''import java.nio.file.Path;
+import generic.theme.GTheme;
+import generic.theme.ThemePreferences;
+import ghidra.GhidraApplicationLayout;
+import ghidra.framework.Application;
+import ghidra.framework.ApplicationConfiguration;
+import ghidra.framework.preferences.Preferences;
+import ghidra.framework.plugintool.Plugin;
+import ghidra.framework.plugintool.util.PluginPackage;
+import ghidra.util.classfinder.ClassSearcher;
+import ghidra.util.task.TaskMonitor;
+
+public class OverworldProfileSetup {
+    public static void main(String[] args) throws Exception {
+        GhidraApplicationLayout layout = new GhidraApplicationLayout(Path.of(args[0]).toFile());
+        if ("profile".equals(args[1])) {
+            System.out.println("OVERWORLD_PROFILE=" + layout.getUserSettingsDir().getAbsolutePath());
+            return;
+        }
+        Application.initializeApplication(layout, new ApplicationConfiguration());
+        Path themeFile = Application.getUserSettingsDirectory().toPath()
+            .resolve("themes/OverworldWorkbench.theme");
+        GTheme theme = GTheme.loadTheme(themeFile.toFile());
+        if (!"Overworld Workbench".equals(theme.getName()) || theme.getIconIds().size() != 22) {
+            throw new IllegalStateException("Installed theme is incomplete: " + themeFile);
+        }
+        if ("verify".equals(args[1])) {
+            GTheme saved = new ThemePreferences().load();
+            if (!theme.getThemeLocater().equals(saved.getThemeLocater())) {
+                throw new IllegalStateException("Saved default does not point to the installed theme");
+            }
+            if (!layout.getModules().containsKey("OverworldWorkbench")) {
+                throw new IllegalStateException("Startup extension is missing from Ghidra's module layout");
+            }
+            ClassSearcher.search(TaskMonitor.DUMMY);
+            boolean pluginFound = ClassSearcher.getClasses(Plugin.class).stream()
+                .anyMatch(plugin -> plugin.getName().equals("OverworldWorkbenchPlugin"));
+            boolean packageFound = ClassSearcher.getClasses(PluginPackage.class).stream()
+                .anyMatch(pkg -> pkg.getName().equals("OverworldWorkbenchPluginPackage"));
+            if (!pluginFound || !packageFound) {
+                throw new IllegalStateException("Ghidra cannot discover the installed startup plugin/package");
+            }
+            System.out.println("OVERWORLD_VERIFIED=Saved theme and extension survive a fresh Java process");
+            return;
+        }
+        Preferences.setProperty("Theme", theme.getThemeLocater());
+        if (!Preferences.store()) throw new IllegalStateException("Could not save Ghidra preferences");
+        System.out.println("OVERWORLD_DEFAULT=" + themeFile);
+    }
+}
+'''
+
 
 def fail(message: str) -> None:
     raise SystemExit(f"Overworld Workbench setup: {message}")
@@ -178,10 +231,12 @@ def profile_command(ghidra: Path, mode: str) -> str:
                         vmargs.append(argument)
     with tempfile.TemporaryDirectory(prefix="overworld-profile-helper-") as temporary:
         classes = Path(temporary)
+        helper = classes / "OverworldProfileSetup.java"
+        helper.write_text(PROFILE_HELPER_SOURCE, encoding="utf-8")
         classpath = os.pathsep.join(map(str, jars))
         compiled = subprocess.run([jdk_tool(ghidra, "javac"), "-proc:none", "-encoding", "UTF-8",
                                    "-cp", classpath, "-d", str(classes),
-                                   str(ROOT / "tools/OverworldProfileSetup.java")],
+                                   str(helper)],
                                   capture_output=True, text=True, timeout=90)
         if compiled.returncode:
             fail("Ghidra profile helper compilation failed:\n" + compiled.stdout + compiled.stderr)

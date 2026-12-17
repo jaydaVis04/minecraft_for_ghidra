@@ -8,9 +8,11 @@ Usage: sh linux/setup.sh [--launch] [--ghidra /path/to/ghidra-or-ghidraRun]
 
 Installs Monocraft in ${XDG_DATA_HOME:-$HOME/.local/share}/fonts/overworld-workbench.
 Installs the Overworld startup extension and persists its CodeBrowser plugin setting.
+Saves the default theme in Ghidra's own user profile. Close Ghidra before setup.
 Refreshes Fontconfig. No sudo or downloads required.
 --launch starts Ghidra after setup with the theme and available panel skins enabled.
 Launcher selection: --ghidra, GHIDRA_INSTALL_DIR, then ghidraRun on PATH.
+After this one-time setup, launch ghidraRun directly on subsequent runs.
 EOF
 }
 
