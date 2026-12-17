@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import re
+import shlex
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,15 +25,91 @@ def fail(message: str) -> None:
     raise SystemExit(f"Overworld Workbench setup: {message}")
 
 
-def find_install(value: str) -> Path:
+def installation_at(path: Path) -> Path | None:
+    """Accept an install root, its Ghidra directory, or its real launcher."""
+    directory = path.parent if path.is_file() else path
+    candidates = [directory / "Ghidra", directory]
+    if directory.name in ("support", "bin"):
+        candidates.append(directory.parent / "Ghidra")
+    for candidate in candidates:
+        if (candidate / "application.properties").is_file():
+            return candidate.resolve()
+    return None
+
+
+def wrapper_paths(path: Path) -> list[Path]:
+    """Read literal paths and simple variable assignments; never execute a wrapper."""
+    try:
+        with path.open("rb") as stream:
+            source = stream.read(65536).decode("utf-8")
+    except (OSError, UnicodeError):
+        return []
+    variables: dict[str, str] = {}
+    paths = []
+    variable = re.compile(r"\$\{([A-Za-z_][A-Za-z_0-9]*)\}|\$([A-Za-z_][A-Za-z_0-9]*)")
+    for line in source.splitlines():
+        try:
+            tokens = shlex.split(line, comments=True)
+        except ValueError:
+            continue
+        for token in tokens:
+            token = variable.sub(lambda match: variables.get(
+                match[1] or match[2], match[0]), token)
+            assignment = re.fullmatch(r"([A-Za-z_][A-Za-z_0-9]*)=(.*)", token)
+            if assignment:
+                key, token = assignment.groups()
+                if "$" not in token and "`" not in token:
+                    variables[key] = token
+            if token.startswith("/") and "$" not in token and "`" not in token:
+                paths.append(Path(token))
+    return paths
+
+
+def find_install(value: str, *, search_roots: list[Path] | None = None) -> Path:
     path = Path(value).expanduser().resolve()
-    if path.is_file():
-        path = path.parent
-    if (path / "Ghidra" / "application.properties").is_file():
-        return path / "Ghidra"
-    if (path / "application.properties").is_file():
-        return path
-    fail(f"cannot locate Ghidra/application.properties from {value!r}")
+    direct = installation_at(path)
+    if direct:
+        return direct
+
+    # Packaged /usr/bin/ghidraRun is often a shell wrapper, not a symlink.
+    # Follow only existing literal references, bounded to avoid wrapper cycles.
+    pending = [path]
+    seen: set[Path] = set()
+    matches: set[Path] = set()
+    while pending and len(seen) < 32:
+        current = pending.pop(0).resolve()
+        if current in seen:
+            continue
+        seen.add(current)
+        found = installation_at(current)
+        if found:
+            matches.add(found)
+        elif current.is_file():
+            pending.extend(wrapper_paths(current))
+
+    if not matches and path.is_file():
+        if search_roots is None:
+            prefix = path.parent.parent
+            search_roots = [prefix / "share", prefix / "lib", prefix / "lib64",
+                            Path("/usr/share"), Path("/usr/lib"), Path("/usr/lib64"),
+                            Path("/usr/local/share"), Path("/usr/local/lib"), Path("/opt")]
+        for root in search_roots:
+            # Bounded layout search, including versioned extracted distributions.
+            for pattern in ("ghidra*", "Ghidra*", "ghidra*/ghidra*", "ghidra*/libexec"):
+                for candidate in root.glob(pattern):
+                    found = installation_at(candidate)
+                    if found:
+                        matches.add(found)
+
+    if len(matches) == 1:
+        return matches.pop()
+    if len(matches) > 1:
+        choices = "\n  ".join(str(item.parent) for item in sorted(matches))
+        fail("multiple Ghidra installations found; select one with "
+             f"./main.sh --ghidra /path/to/installation:\n  {choices}")
+    fail(f"cannot locate Ghidra/application.properties from {value!r}. "
+         "Use ./main.sh --ghidra /path/to/installation (the folder containing "
+         "ghidraRun and Ghidra/), or set GHIDRA_INSTALL_DIR to that folder.")
 
 
 def settings_dir(ghidra: Path) -> Path:
@@ -97,6 +175,7 @@ def configure_codebrowser(settings: Path, ghidra: Path) -> None:
 
 def install(ghidra_path: str) -> None:
     ghidra = find_install(ghidra_path)
+    print(f"Found Ghidra installation: {ghidra.parent}", flush=True)
     settings = settings_dir(ghidra)
     extension_root = settings / "Extensions" / EXTENSION
     lib = extension_root / "lib"
