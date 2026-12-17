@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = "OverworldWorkbench"
@@ -141,7 +142,7 @@ def compile_extension(ghidra: Path, output: Path) -> None:
         classes.mkdir()
         classpath = os.pathsep.join(str(path) for path in jars)
         command = [str(javac), "-proc:none", "-encoding", "UTF-8", "-cp", classpath,
-                   "-d", str(classes), str(ROOT / "extension/OverworldWorkbenchPlugin.java")]
+                   "-d", str(classes), *map(str, sorted((ROOT / "extension").glob("*.java")))]
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode:
             fail("extension compilation failed:\n" + result.stderr.strip())
@@ -198,9 +199,34 @@ def install(ghidra_path: str) -> None:
         "createdOn=2026-12-16\n"
         "version=1.0\n", encoding="utf-8")
     configure_codebrowser(settings, ghidra)
+    configure_frontend(settings)
     print(f"Installed Overworld Workbench startup extension in {extension_root}")
     print(f"Configured persistent CodeBrowser plugin in {settings / 'tools/CodeBrowser.tool'}")
     print("The theme and available panel skins will apply automatically when Ghidra starts.")
+
+
+def configure_frontend(settings: Path) -> None:
+    """Existing Project Window profiles need the new package explicitly enabled."""
+    target = settings / "FrontEndTool.xml"
+    if not target.is_file():
+        return  # A new profile discovers released ApplicationLevelPlugins automatically.
+    original = target.read_bytes()
+    try:
+        root = ET.fromstring(original)
+    except ET.ParseError as error:
+        fail(f"cannot read {target}: {error}")
+    tool = root if root.tag == "TOOL" else root.find(".//TOOL")
+    if tool is None:
+        fail(f"cannot find TOOL configuration in {target}")
+    if any(package.get("NAME") == EXTENSION for package in tool.findall("PACKAGE")):
+        return
+    ET.SubElement(tool, "PACKAGE", {"NAME": EXTENSION})
+    backup = target.with_name("FrontEndTool.xml.before-overworld")
+    if not backup.exists():
+        backup.write_bytes(original)
+    temporary = target.with_suffix(".xml.overworld-tmp")
+    ET.ElementTree(root).write(temporary, encoding="UTF-8", xml_declaration=True)
+    temporary.replace(target)
 
 
 if __name__ == "__main__":

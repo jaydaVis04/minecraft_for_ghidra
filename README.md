@@ -14,7 +14,7 @@ Extract [the complete bundle](dist/OverworldWorkbench-bundle.zip), open a termin
 sh main.sh
 ```
 
-On first launch, this installs the bundled **Monocraft Minecraft-style font**, adds the startup extension and theme to your Ghidra user profile, and opens Ghidra. The Overworld Workbench theme is selected automatically, the welcome scenery appears in the Project Window, and CodeBrowser applies Minecraft frames to its Listing, Decompiler, and other available panels. The extension also detects Function Graph and Script Manager when you open them and applies their redstone and enchanting skins. It compiles against your Ghidra installation, so a JDK with `javac` must be available through `JAVA_HOME` or `PATH`.
+On first launch, this installs the bundled **Monocraft Minecraft-style font**, adds the startup extension and theme to your Ghidra user profile, and opens Ghidra. The Overworld Workbench theme is selected automatically. The actual Project Window—with File, Edit, Project, Tools, and Active Project—gets the Minecraft landscape behind its existing controls. CodeBrowser applies Minecraft frames to its Listing, Decompiler, and other available panels. The extension also detects Function Graph and Script Manager when you open them and applies their redstone and enchanting skins. It compiles against your Ghidra installation, so a JDK with `javac` must be available through `JAVA_HOME` or `PATH`.
 
 If Ghidra is not on PATH, supply its extracted installation folder:
 
@@ -92,9 +92,11 @@ Filtering, categories, script descriptions, shortcuts, and Run retain their nati
 
 Both new scripts compile against Ghidra 12.1.4. Headless checks exercise their rendering and restoration, including frame isolation at three widths and 100%/150%/200% scales. Live function switching, grouping, docking, and Script Manager interaction still need a graphical Ghidra session for full verification.
 
-## Welcome screen
+## Project Window background
 
-On Linux, the Project Window opens a dockable scenery screen automatically using the original dusk landscape, Monocraft lettering, a “Craft Your Next Analysis” welcome message, and a redstone READY indicator. On other platforms, run `OpenOverworldWelcome.java` from the **Overworld** category. Running it again focuses the existing panel; closing it returns to the normal Ghidra interface. It does not replace Ghidra's native splash screen or hide project controls.
+The startup extension paints the original dusk landscape directly behind the native Project Window content. Active Project, the project tree, tool buttons, menus, and their existing actions remain in place. The landscape scales with the window using crisp pixel scaling and a dark tint for readability. New project panels acquire the background as they are added. Startup and `ApplyOverworldTheme.java` no longer open separate welcome or scenery tabs.
+
+To upgrade, close Ghidra and run `./main.sh` again. Setup rebuilds the extension and enables it in an existing `FrontEndTool.xml`, keeping a backup named `FrontEndTool.xml.before-overworld`. Disabling the extension restores the native component backgrounds. The older `OpenOverworldWelcome.java` and `OpenOverworldWorkbench.java` scripts remain optional manual panels.
 
 ## Optional Overworld background panel
 
@@ -156,7 +158,7 @@ If the Listing skin is enabled, run `ToggleMinecraftListingSkin.java` again befo
 
 Likewise, rerun `ToggleRedstoneGraphSkin.java` and `ToggleEnchantingScriptManager.java` to remove their skins. Removing the graph skin also stops its graph-change watcher and restores its edge/vertex renderers, arrow shape, background painter, node icons and borders.
 
-On Linux, the helper installs the font under `fonts/overworld-workbench` and the extension/theme in Ghidra's user settings directory. To remove startup behavior, remove `Extensions/OverworldWorkbench`, the `OverworldWorkbench.theme` file, and the `<PACKAGE NAME="OverworldWorkbench" />` entry from `tools/CodeBrowser.tool`. Remove the font directory and run `fc-cache -f` to uninstall Monocraft. The installer does not edit Ghidra's installation directory.
+On Linux, the helper installs the font under `fonts/overworld-workbench` and the extension/theme in Ghidra's user settings directory. To remove startup behavior, close Ghidra, remove `Extensions/OverworldWorkbench`, the `OverworldWorkbench.theme` file, and the `<PACKAGE NAME="OverworldWorkbench" />` entries from `tools/CodeBrowser.tool` and `FrontEndTool.xml`. Remove the font directory and run `fc-cache -f` to uninstall Monocraft. The installer does not edit Ghidra's installation directory.
 
 ## Rebuild
 

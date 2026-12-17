@@ -22,10 +22,6 @@ public class ApplyOverworldTheme extends GhidraScript {
             return;
         }
 
-        // The welcome and landscape panels are idempotent: their scripts focus an existing panel.
-        runStep("OpenOverworldWorkbench.java");
-        runStep("OpenOverworldWelcome.java");
-
         runStep("ToggleMinecraftWorkspaceSkin.java", new String[]{"--ensure"});
 
         Object graphProvider = state.getTool().getComponentProvider("Function Graph");

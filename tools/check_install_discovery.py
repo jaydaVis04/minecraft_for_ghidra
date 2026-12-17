@@ -4,7 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from install_linux import find_install
+from install_linux import find_install, configure_frontend
+import xml.etree.ElementTree as ET
 
 
 class InstallDiscoveryChecks(unittest.TestCase):
@@ -78,6 +79,19 @@ class InstallDiscoveryChecks(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "--ghidra"):
             find_install(str(wrapper), search_roots=[])
         self.assertFalse(marker.exists())
+
+    def test_existing_project_window_enables_extension_and_preserves_settings(self):
+        profile = self.root / "profile"
+        profile.mkdir()
+        target = profile / "FrontEndTool.xml"
+        original = b'<ROOT VERSION="1"><TOOL_CONFIG><TOOL TOOL_NAME="FrontEnd"><PACKAGE NAME="Ghidra Core"/><OPTIONS keep="yes"/></TOOL></TOOL_CONFIG></ROOT>'
+        target.write_bytes(original)
+        configure_frontend(profile)
+        configure_frontend(profile)
+        root = ET.parse(target).getroot()
+        self.assertEqual(len(root.findall('.//PACKAGE[@NAME="OverworldWorkbench"]')), 1)
+        self.assertEqual(root.find(".//OPTIONS").get("keep"), "yes")
+        self.assertEqual((profile / "FrontEndTool.xml.before-overworld").read_bytes(), original)
 
 
 if __name__ == "__main__":
