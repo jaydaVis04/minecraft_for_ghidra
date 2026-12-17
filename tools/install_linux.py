@@ -12,6 +12,7 @@ import sys
 import tempfile
 import zipfile
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION = "OverworldWorkbench"
@@ -121,23 +122,45 @@ def settings_dir(ghidra: Path) -> Path:
     fail("Ghidra did not report its user settings directory:\n" + output)
 
 
-def jdk_tool(ghidra: Path, name: str) -> str:
+@lru_cache(maxsize=None)
+def jdk_home(ghidra: Path) -> Path:
+    bootstrap_java = shutil.which("java")
+    if not bootstrap_java and os.environ.get("JAVA_HOME"):
+        bootstrap_java = str(Path(os.environ["JAVA_HOME"]) / "bin/java")
+    launch_support = ghidra.parent / "support/LaunchSupport.jar"
+    if bootstrap_java and launch_support.is_file():
+        # Use Ghidra's saved JDK and compatibility checks, just like ghidraRun.
+        # Omit -save/-ask: detection does not edit settings or prompt for input.
+        result = subprocess.run([bootstrap_java, "-cp", str(launch_support), "LaunchSupport",
+                                 str(ghidra.parent), "-jdk_home"],
+                                capture_output=True, text=True, timeout=30)
+        if result.returncode == 0:
+            selected = Path(result.stdout.strip())
+            if (selected / "bin/java").is_file() and (selected / "bin/javac").is_file():
+                return selected
     # Honor the same explicit JDK override as the native launcher.
     launch_properties = ghidra.parent / "support/launch.properties"
     if launch_properties.is_file():
         for line in launch_properties.read_text().splitlines():
             if line.startswith("JAVA_HOME_OVERRIDE="):
                 override = line.split("=", 1)[1].strip()
-                candidate = Path(override) / "bin" / name
-                if override and candidate.is_file():
-                    return str(candidate)
+                candidate = Path(override)
+                if override and (candidate / "bin/javac").is_file():
+                    return candidate
     java_home = os.environ.get("JAVA_HOME")
-    candidate = Path(java_home) / "bin" / name if java_home else None
-    if candidate is not None and candidate.is_file():
-        return str(candidate)
-    found = shutil.which(name)
+    candidate = Path(java_home) if java_home else None
+    if candidate is not None and (candidate / "bin/javac").is_file():
+        return candidate
+    found = shutil.which("javac")
     if found:
-        return found
+        return Path(found).resolve().parent.parent
+    fail("a supported JDK is required; set JAVA_HOME to the JDK used by Ghidra")
+
+
+def jdk_tool(ghidra: Path, name: str) -> str:
+    candidate = jdk_home(ghidra) / "bin" / name
+    if candidate.is_file():
+        return str(candidate)
     fail(f"a JDK with {name} is required; set JAVA_HOME to Ghidra's JDK")
 
 
@@ -153,10 +176,19 @@ def profile_command(ghidra: Path, mode: str) -> str:
                 for argument in shlex.split(line.split("=", 1)[1]):
                     if argument.startswith(("-Dapplication.settingsdir=", "-Duser.home=")):
                         vmargs.append(argument)
-    result = subprocess.run([jdk_tool(ghidra, "java"), *vmargs, "-Djava.awt.headless=true",
-                             "-cp", os.pathsep.join(map(str, jars)),
-                             str(ROOT / "tools/OverworldProfileSetup.java"),
-                             str(ghidra.parent), mode], capture_output=True, text=True, timeout=90)
+    with tempfile.TemporaryDirectory(prefix="overworld-profile-helper-") as temporary:
+        classes = Path(temporary)
+        classpath = os.pathsep.join(map(str, jars))
+        compiled = subprocess.run([jdk_tool(ghidra, "javac"), "-proc:none", "-encoding", "UTF-8",
+                                   "-cp", classpath, "-d", str(classes),
+                                   str(ROOT / "tools/OverworldProfileSetup.java")],
+                                  capture_output=True, text=True, timeout=90)
+        if compiled.returncode:
+            fail("Ghidra profile helper compilation failed:\n" + compiled.stdout + compiled.stderr)
+        result = subprocess.run([jdk_tool(ghidra, "java"), *vmargs, "-Djava.awt.headless=true",
+                                 "-cp", os.pathsep.join([str(classes), classpath]),
+                                 "OverworldProfileSetup", str(ghidra.parent), mode],
+                                capture_output=True, text=True, timeout=90)
     if result.returncode:
         fail("Ghidra profile setup failed:\n" + result.stdout + result.stderr)
     return result.stdout
