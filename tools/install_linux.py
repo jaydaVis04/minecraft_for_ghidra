@@ -190,8 +190,7 @@ def install(ghidra_path: str) -> None:
     for name in SCRIPTS:
         shutil.copy2(ROOT / "ghidra_scripts" / name, scripts_dir / name)
     shutil.copytree(ROOT / "assets", assets_dir, dirs_exist_ok=True)
-    # Ghidra loads zipped themes by content; using the .theme suffix makes it discoverable.
-    shutil.copy2(ROOT / "dist/OverworldWorkbench.theme.zip", themes_dir / "OverworldWorkbench.theme")
+    install_theme(settings)
     (extension_root / "extension.properties").write_text(
         "name=Overworld Workbench\n"
         "description=Automatic Minecraft inspired Ghidra theme and workspace skins.\n"
@@ -203,6 +202,36 @@ def install(ghidra_path: str) -> None:
     print(f"Installed Overworld Workbench startup extension in {extension_root}")
     print(f"Configured persistent CodeBrowser plugin in {settings / 'tools/CodeBrowser.tool'}")
     print("The theme and available panel skins will apply automatically when Ghidra starts.")
+
+
+def install_theme(settings: Path, archive_path: Path | None = None) -> Path:
+    """Install plain theme text and icons in the layout used by Ghidra's importer."""
+    archive_path = archive_path or ROOT / "dist/OverworldWorkbench.theme.zip"
+    prefix = "OverworldWorkbench.theme/"
+    with zipfile.ZipFile(archive_path) as archive:
+        theme_data = archive.read(prefix + "OverworldWorkbench.theme")
+        # Validate before replacing a theme installed by an earlier setup version.
+        if not theme_data.decode("utf-8").startswith("name = Overworld Workbench\n"):
+            fail(f"invalid theme text in {archive_path}")
+        icons = []
+        for entry in archive.infolist():
+            if entry.filename.startswith(prefix + "images/") and not entry.is_dir():
+                filename = entry.filename[len(prefix + "images/"):]
+                if Path(filename).name != filename or not filename.endswith(".png"):
+                    fail(f"invalid theme icon path: {entry.filename}")
+                icons.append((filename, archive.read(entry)))
+
+    images = settings / "images"
+    images.mkdir(parents=True, exist_ok=True)
+    for filename, data in icons:
+        (images / filename).write_bytes(data)
+    target = settings / "themes/OverworldWorkbench.theme"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(".theme.overworld-tmp")
+    temporary.write_bytes(theme_data)
+    temporary.replace(target)
+    print(f"Installed theme text and {len(icons)} icons: {target}", flush=True)
+    return target
 
 
 def configure_frontend(settings: Path) -> None:

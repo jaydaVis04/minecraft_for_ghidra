@@ -4,7 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from install_linux import find_install, configure_frontend
+from install_linux import find_install, configure_frontend, install_theme, ROOT
+import zipfile
 import xml.etree.ElementTree as ET
 
 
@@ -20,6 +21,26 @@ class InstallDiscoveryChecks(unittest.TestCase):
         (root / "Ghidra/application.properties").write_text("application.name=Ghidra\n")
         (root / "ghidraRun").write_text("#!/bin/sh\n")
         return root
+
+    def test_theme_install_repairs_zip_named_theme_and_installs_icons(self):
+        profile = self.root / "profile"
+        target = profile / "themes/OverworldWorkbench.theme"
+        target.parent.mkdir(parents=True)
+        archive_path = ROOT / "dist/OverworldWorkbench.theme.zip"
+        target.write_bytes(archive_path.read_bytes())
+        installed = install_theme(profile)
+        self.assertEqual(installed, target)
+        self.assertFalse(zipfile.is_zipfile(target))
+        with zipfile.ZipFile(archive_path) as archive:
+            self.assertEqual(target.read_bytes(), archive.read(
+                "OverworldWorkbench.theme/OverworldWorkbench.theme"))
+            for entry in archive.namelist():
+                if "/images/" in entry:
+                    self.assertEqual((profile / "images" / Path(entry).name).read_bytes(),
+                                     archive.read(entry))
+        before = target.read_bytes()
+        install_theme(profile)
+        self.assertEqual(target.read_bytes(), before)
 
     def wrapper(self, text):
         path = self.root / "usr/bin/ghidraRun"

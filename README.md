@@ -36,6 +36,8 @@ The helper requires your distribution's `fontconfig` package (`fc-cache`) and a 
 
 The installer copies the scripts and art into Ghidra's user extension directory, so the bundle can be moved or removed after setup. Opening the ZIP in a file manager only previews its contents.
 
+If an older setup reports **Could not load theme from file**, close Ghidra and rerun the updated `./main.sh`. Setup replaces the incorrectly renamed ZIP with a plain text `themes/OverworldWorkbench.theme` and installs its icons under the profile's `images/` directory. Reimporting the theme is unnecessary.
+
 ## Manual installation (all platforms)
 
 1. Download or extract [the complete bundle](dist/OverworldWorkbench-bundle.zip). Keep its folder structure intact.
