@@ -114,25 +114,56 @@ def find_install(value: str, *, search_roots: list[Path] | None = None) -> Path:
 
 
 def settings_dir(ghidra: Path) -> Path:
-    props = {}
-    for line in (ghidra / "application.properties").read_text().splitlines():
-        if "=" in line and not line.lstrip().startswith("#"):
-            key, val = line.split("=", 1)
-            props[key.strip()] = val.strip()
-    name = props.get("application.name", "Ghidra").lower()
-    version = props.get("application.version")
-    release = props.get("application.release.name", "PUBLIC")
-    if not version:
-        fail("Ghidra's application.properties has no application.version")
-    config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")).expanduser()
-    return config / name / f"{name}_{version}_{release}"
+    output = profile_command(ghidra, "profile")
+    for line in output.splitlines():
+        if line.startswith("OVERWORLD_PROFILE="):
+            return Path(line.split("=", 1)[1])
+    fail("Ghidra did not report its user settings directory:\n" + output)
+
+
+def jdk_tool(ghidra: Path, name: str) -> str:
+    # Honor the same explicit JDK override as the native launcher.
+    launch_properties = ghidra.parent / "support/launch.properties"
+    if launch_properties.is_file():
+        for line in launch_properties.read_text().splitlines():
+            if line.startswith("JAVA_HOME_OVERRIDE="):
+                override = line.split("=", 1)[1].strip()
+                candidate = Path(override) / "bin" / name
+                if override and candidate.is_file():
+                    return str(candidate)
+    java_home = os.environ.get("JAVA_HOME")
+    candidate = Path(java_home) / "bin" / name if java_home else None
+    if candidate is not None and candidate.is_file():
+        return str(candidate)
+    found = shutil.which(name)
+    if found:
+        return found
+    fail(f"a JDK with {name} is required; set JAVA_HOME to Ghidra's JDK")
+
+
+def profile_command(ghidra: Path, mode: str) -> str:
+    jars = sorted(ghidra.rglob("*.jar"))
+    if mode == "verify":
+        jars += sorted((settings_dir(ghidra) / "Extensions" / EXTENSION / "lib").glob("*.jar"))
+    vmargs = []
+    launch_properties = ghidra.parent / "support/launch.properties"
+    if launch_properties.is_file():
+        for line in launch_properties.read_text().splitlines():
+            if line.startswith(("VMARGS=", "VMARGS_LINUX=")):
+                for argument in shlex.split(line.split("=", 1)[1]):
+                    if argument.startswith(("-Dapplication.settingsdir=", "-Duser.home=")):
+                        vmargs.append(argument)
+    result = subprocess.run([jdk_tool(ghidra, "java"), *vmargs, "-Djava.awt.headless=true",
+                             "-cp", os.pathsep.join(map(str, jars)),
+                             str(ROOT / "tools/OverworldProfileSetup.java"),
+                             str(ghidra.parent), mode], capture_output=True, text=True, timeout=90)
+    if result.returncode:
+        fail("Ghidra profile setup failed:\n" + result.stdout + result.stderr)
+    return result.stdout
 
 
 def compile_extension(ghidra: Path, output: Path) -> None:
-    java_home = os.environ.get("JAVA_HOME")
-    javac = Path(java_home) / "bin/javac" if java_home else Path(shutil.which("javac") or "")
-    if not javac.is_file():
-        fail("a JDK with javac is required to install the startup extension; set JAVA_HOME")
+    javac = jdk_tool(ghidra, "javac")
     jars = sorted((ghidra).rglob("*.jar"))
     if not jars:
         fail(f"no Ghidra libraries found beneath {ghidra}")
@@ -148,7 +179,7 @@ def compile_extension(ghidra: Path, output: Path) -> None:
             fail("extension compilation failed:\n" + result.stderr.strip())
         output.mkdir(parents=True, exist_ok=True)
         jar = output / "OverworldWorkbench.jar"
-        subprocess.run([str(Path(java_home) / "bin/jar") if java_home else "jar", "cf", str(jar),
+        subprocess.run([jdk_tool(ghidra, "jar"), "cf", str(jar),
                         "-C", str(classes), "."], check=True)
 
 
@@ -178,6 +209,7 @@ def install(ghidra_path: str) -> None:
     ghidra = find_install(ghidra_path)
     print(f"Found Ghidra installation: {ghidra.parent}", flush=True)
     settings = settings_dir(ghidra)
+    print(f"Ghidra user profile: {settings}", flush=True)
     extension_root = settings / "Extensions" / EXTENSION
     lib = extension_root / "lib"
     scripts_dir = extension_root / "ghidra_scripts"
@@ -187,21 +219,27 @@ def install(ghidra_path: str) -> None:
         directory.mkdir(parents=True, exist_ok=True)
 
     compile_extension(ghidra, lib)
+    (extension_root / "Module.manifest").write_text("MODULE NAME: OverworldWorkbench\n", encoding="utf-8")
     for name in SCRIPTS:
         shutil.copy2(ROOT / "ghidra_scripts" / name, scripts_dir / name)
     shutil.copytree(ROOT / "assets", assets_dir, dirs_exist_ok=True)
     install_theme(settings)
+    version = next(line.split("=", 1)[1].strip() for line in
+                   (ghidra / "application.properties").read_text().splitlines()
+                   if line.startswith("application.version="))
     (extension_root / "extension.properties").write_text(
-        "name=Overworld Workbench\n"
+        "name=OverworldWorkbench\n"
         "description=Automatic Minecraft inspired Ghidra theme and workspace skins.\n"
         "author=Overworld Workbench contributors\n"
         "createdOn=2026-12-16\n"
-        "version=1.0\n", encoding="utf-8")
+        f"version={version}\n", encoding="utf-8")
     configure_codebrowser(settings, ghidra)
     configure_frontend(settings)
+    profile_command(ghidra, "activate")
+    profile_command(ghidra, "verify")
     print(f"Installed Overworld Workbench startup extension in {extension_root}")
     print(f"Configured persistent CodeBrowser plugin in {settings / 'tools/CodeBrowser.tool'}")
-    print("The theme and available panel skins will apply automatically when Ghidra starts.")
+    print("Saved Overworld Workbench as the default theme. You can now launch ghidraRun directly.")
 
 
 def install_theme(settings: Path, archive_path: Path | None = None) -> Path:

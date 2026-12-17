@@ -22,6 +22,8 @@ If Ghidra is not on PATH, supply its extracted installation folder:
 sh main.sh --ghidra "/opt/ghidra"
 ```
 
+Run setup once with all Ghidra windows closed, pointing to the installation you normally use. Setup asks that Ghidra release for its user profile, saves Overworld Workbench as the default theme, and installs the startup plugin there. After setup, launch **`./ghidraRun` directly from your Ghidra directory**; you do not need `main.sh` on later launches. Setup prints the detected installation and profile so you can confirm they match. Each Ghidra release has a separate profile, so rerun setup when installing a new release.
+
 Launcher discovery supports symlinks and packaged wrappers such as `/usr/bin/ghidraRun`. It reads literal paths in wrappers and checks common Linux installation locations under `/usr/share`, `/usr/lib`, `/usr/local`, and `/opt`. Setup prints the detected installation. If several installations match, use `--ghidra` to select the intended folder.
 
 You may also pass the full path to `ghidraRun` or set `GHIDRA_INSTALL_DIR`. Paths with spaces are supported. The case-sensitive command is **`ghidraRun`**. Ghidra and the JDK required by your Ghidra release must already be installed; the launcher uses Ghidra's own Java selection. See [Ghidra's official setup instructions](https://github.com/NationalSecurityAgency/ghidra#install).
